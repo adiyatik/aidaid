@@ -14,6 +14,7 @@
   html,body{background:var(--bg);color:var(--fg);font-family:var(--mono)}
   body{min-height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:24px}
   ::selection{background:var(--star);color:#000}
+  #stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
   #sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
   .meteor{position:absolute;width:40px;height:3px;border-radius:3px;will-change:translate,opacity;
     background:linear-gradient(90deg,transparent,var(--star));box-shadow:0 0 8px var(--star),0 0 2px #fff;
@@ -35,6 +36,7 @@
 </style>
 </head>
 <body>
+<canvas id="stars" aria-hidden="true"></canvas>
 <div id="sky" aria-hidden="true"></div>
 <main>
   <div class="t">
@@ -62,6 +64,35 @@
     m.style.animationDuration=(5+Math.random()*7)+'s'; m.style.animationDelay=(-Math.random()*12)+'s';
     sky.appendChild(m);
   }
+  // starfield (same as the homepage, respects the `bg` toggle)
+  (()=>{
+    let off = false; try{ off = localStorage.getItem('aidaid-bg') === 'off'; }catch(e){}
+    if (off) return;
+    const cv = document.getElementById('stars'), g = cv.getContext('2d');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tint = getComputedStyle(document.documentElement).getPropertyValue('--star').trim() || '#e7b8ff';
+    let W, H, stars;
+    function build(){
+      const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+      cv.width = W*dpr; cv.height = H*dpr; g.setTransform(dpr,0,0,dpr,0,0);
+      stars = Array.from({length: Math.round(Math.min(240, W*H/8000))}, ()=>{
+        const z = Math.random();
+        return { x:Math.random()*W, y:Math.random()*H, z, r:.4+z*.9, ph:Math.random()*6.28, sp:.3+Math.random()*1.1, tint:Math.random()<.16 };
+      });
+    }
+    function draw(t){
+      g.clearRect(0,0,W,H);
+      for (const s of stars){
+        g.globalAlpha = (.18 + s.z*.5) * (.55 + .45*Math.sin(t*.001*s.sp + s.ph));
+        g.fillStyle = s.tint ? tint : '#fff';
+        g.beginPath(); g.arc((s.x + t*.0035*(.25+s.z*.75)) % (W+8) - 4, s.y, s.r, 0, 6.3); g.fill();
+      }
+      if (!still && !document.hidden) requestAnimationFrame(draw);
+    }
+    addEventListener('resize', ()=>{ build(); if (still) draw(0); });
+    document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && !still) requestAnimationFrame(draw); });
+    build(); requestAnimationFrame(draw);
+  })();
   document.addEventListener('keydown', e=>{ if (e.key==='Enter' || e.key==='Escape') location.href='/'; });
 </script>
 </body>
