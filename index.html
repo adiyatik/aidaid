@@ -141,8 +141,14 @@
   @keyframes rowin{from{opacity:0;transform:translateY(8px)}}
   .mc{width:20px;height:20px;border-radius:3px;image-rendering:pixelated;flex:none}
 
-  footer{margin-top:68px;display:flex;justify-content:space-between;gap:16px;font-size:14px;color:var(--dim);padding:0 16px}
+  footer{margin-top:68px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:14px;color:var(--dim);padding:0 16px}
   footer a{color:inherit;text-decoration:none;margin-left:14px}
+  .dots{display:flex;gap:9px;align-items:center}
+  .dots button{width:10px;height:10px;border-radius:50%;background:var(--c);opacity:.45;padding:0;
+    transition:opacity .2s,transform .2s,box-shadow .2s}
+  .dots button:hover{opacity:1;transform:scale(1.3)}
+  .dots button.on{opacity:1;box-shadow:0 0 0 2px #000,0 0 0 3px var(--c),0 0 10px var(--c)}
+  @media (max-width:520px){footer{flex-wrap:wrap}.dots{order:3;width:100%;justify-content:center;margin-top:8px}}
   footer button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
   footer button:hover,footer a:hover{color:var(--star)}
 
@@ -222,7 +228,7 @@
     </div>
   </div>
 
-  <nav class="reveal"><a href="#">Home</a><button type="button" id="open-shell">Terminal<kbd>/</kbd></button></nav>
+  <nav class="reveal"><a href="#">Home</a><a href="/uses/">Setup</a><button type="button" id="open-shell">Terminal<kbd>/</kbd></button></nav>
 
   <div class="reveal">
     <section class="hero">
@@ -249,7 +255,8 @@
     </div>
 
     <footer>
-      <span>aidaid.lol<a href="https://github.com/adiyatik/aidaid" target="_blank" rel="noopener">source ↗</a></span>
+      <span>aidaid.lol<a id="upd" href="https://github.com/adiyatik/aidaid" target="_blank" rel="noopener">source ↗</a></span>
+      <div class="dots" id="dots" role="group" aria-label="theme colour"></div>
       <button id="lol" type="button">lol</button>
     </footer>
   </div>
@@ -288,7 +295,38 @@ function setTheme(name){
   document.body.style.setProperty('--star', THEMES[name]);
   try{ localStorage.setItem('aidaid-theme', name); }catch(e){}
   window.refreshStarCol && refreshStarCol();
+  markTheme(name); drawFavicon();
 }
+// theme picker (footer dots)
+const dotsEl = document.getElementById('dots');
+for (const [name, c] of Object.entries(THEMES)){
+  const b = document.createElement('button');
+  b.type = 'button'; b.title = name; b.dataset.t = name; b.setAttribute('aria-label', name + ' theme'); b.style.setProperty('--c', c);
+  b.onclick = () => setTheme(name);
+  dotsEl.appendChild(b);
+}
+function markTheme(name){ dotsEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === name)); }
+// favicon: the >_ icon in the theme colour, with a live discord status dot
+let favStatus = null;
+function drawFavicon(){
+  try{
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d');
+    const star = getComputedStyle(document.body).getPropertyValue('--star').trim() || '#e7b8ff';
+    x.fillStyle = '#000';
+    if (x.roundRect){ x.beginPath(); x.roundRect(0,0,64,64,14); x.fill(); } else x.fillRect(0,0,64,64);
+    x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.strokeStyle = star; x.beginPath(); x.moveTo(15,22); x.lineTo(26,32); x.lineTo(15,42); x.stroke();
+    x.strokeStyle = '#f2f2f2'; x.beginPath(); x.moveTo(31,44); x.lineTo(49,44); x.stroke();
+    if (favStatus){
+      x.fillStyle = '#000'; x.beginPath(); x.arc(49,17,16,0,7); x.fill();
+      x.fillStyle = {online:'#3ba55d',idle:'#faa61a',dnd:'#ed4245'}[favStatus] || '#6b6b6b';
+      x.beginPath(); x.arc(49,17,11,0,7); x.fill();
+    }
+    document.querySelector('link[rel=icon]').href = c.toDataURL('image/png');
+  }catch(e){}
+}
+markTheme('pink');
 try{ const t = localStorage.getItem('aidaid-theme'); if (t && THEMES[t]) setTheme(t); }catch(e){}
 
 /* ---------- clock ---------- */
@@ -357,6 +395,7 @@ function render(){
   if (!presence) return;
   const st = presence.discord_status || 'offline';
   sdot.className = 'sdot ' + st;
+  if (st !== favStatus){ favStatus = st; drawFavicon(); }
   let label = {online:'online',idle:'idle',dnd:'do not disturb',offline:'offline'}[st] || st;
   if (st === 'offline'){ const h = nyHour(); if (h >= 3 && h < 10) label = 'offline · probably asleep'; }
   const game = (presence.activities||[]).find(a=>a.type===0);
@@ -504,6 +543,22 @@ function showPush(){
     }catch(e){}
   }
   showPush(); setInterval(showPush, 60000);
+})();
+
+/* ---------- footer: site last updated ---------- */
+(async ()=>{
+  const KEY = 'aidaid-upd', el = document.getElementById('upd');
+  let at = 0;
+  try{ const c = JSON.parse(sessionStorage.getItem(KEY)); if (c && Date.now() - c.t < 6e5) at = c.v; }catch(e){}
+  if (!at){
+    try{
+      const r = await fetch('https://api.github.com/repos/' + GITHUB_USER + '/aidaid/commits?per_page=1');
+      const j = r.ok ? await r.json() : [];
+      at = Date.parse(j[0] && j[0].commit && j[0].commit.committer.date) || 0;
+      if (at) try{ sessionStorage.setItem(KEY, JSON.stringify({t:Date.now(), v:at})); }catch(e){}
+    }catch(e){}
+  }
+  if (at){ window.siteUpdated = at; el.textContent = 'updated ' + ago(Date.now() - at) + ' ↗'; el.title = 'view source on github'; }
 })();
 
 /* ---------- starfield ---------- */
@@ -698,6 +753,7 @@ const CMDS = {
     '  <span class="a">whoami</span>      who is this guy',
     '  <span class="a">socials</span>     where to find me',
     '  <span class="a">projects</span>    stuff i\'m making',
+    '  <span class="a">setup</span>       my pc + gear',
     '  <span class="a">status</span>      live discord status',
     '  <span class="a">np</span>          what i\'m listening to',
     '  <span class="a">discord</span>     copy my discord username',
@@ -722,6 +778,13 @@ const CMDS = {
     window.open(LINKS.github,'_blank','noopener');
     return 'opening github…' + (lastPush ? '\n<span class="d">last push:</span> <span class="a">' + esc(lastPush.name) + '</span> <span class="d">' + ago(Date.now() - lastPush.at) + '</span>' : '');
   },
+  setup(){ return [
+    '<span class="c">pc</span>         i5-13400f · rtx 4060 · 24 gb',
+    '<span class="c">mouse</span>      attack shark r5 ultra <span class="d">(800 dpi, 57% sens)</span>',
+    '<span class="c">keyboard</span>   razer huntsman mini',
+    '<span class="c">monitor</span>    acer nitro edb323qu s3 <span class="d">(31.5" 1440p 180hz)</span>',
+    '<span class="c">software</span>   atlas os · lunar client',
+    '<span class="d">full page:</span> <a href="/uses/">aidaid.lol/uses</a>'].join('\n'); },
   bg(){ return toggleBg() ? 'background: <span class="a">on</span>' : 'background: off'; },
   status(){
     if (!presence) return '<span class="d">couldn\'t reach discord rn</span>';
@@ -761,9 +824,10 @@ const CMDS = {
   date(){ return new Date().toString(); },
   fortune(){ return fortunes[Math.floor(Math.random()*fortunes.length)]; },
   echo(args){ return esc(args.join(' ')); },
-  ls(){ return '<span class="a">projects/</span>  <span class="a">socials/</span>  bio.txt  secrets.txt'; },
+  ls(){ return '<span class="a">projects/</span>  <span class="a">socials/</span>  bio.txt  setup.txt  secrets.txt'; },
   cat(args){
     if (args[0]==='bio.txt') return CMDS.whoami();
+    if (args[0]==='setup.txt') return CMDS.setup();
     if (args[0]==='secrets.txt') return '<span class="e">cat: secrets.txt: nice try</span>';
     return 'cat: '+esc(args[0]||'')+': no such file';
   },
@@ -881,6 +945,7 @@ CMDS.snake = function(){
   return null;
 };
 CMDS.play = CMDS.snake;
+CMDS.uses = CMDS.setup;
 
 /* ---------- konami code ---------- */
 const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
