@@ -121,6 +121,14 @@
   #vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-4px;border-radius:50%;background:#fff;box-shadow:0 0 8px var(--glow)}
   #vol::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 8px var(--glow)}
   @media (max-width:520px){#vol{width:48px}.vol{margin-left:2px}}
+  .pages{position:fixed;left:50%;bottom:clamp(90px,15vh,140px);translate:-50% 0;z-index:3;
+    display:flex;align-items:center;gap:14px;font-size:15px;font-weight:500;white-space:nowrap;
+    opacity:0;transition:opacity 1s ease .4s}
+  body.in .pages{opacity:1}
+  .pages span{opacity:.45}
+  .pages a{opacity:.8;transition:opacity .2s,letter-spacing .2s}
+  .pages a:hover{opacity:1;letter-spacing:.04em}
+  @media (max-height:700px){.pages{bottom:28px}}
   .track{margin-top:10px;font-size:12px;opacity:.55;min-height:1em}
   @media (max-width:520px){h1{font-size:32px}.bio{font-size:15px}.player{margin-top:48px;font-size:13px;gap:8px}.player .t{width:32px}}
 
@@ -189,6 +197,12 @@
     <div class="lyrics" id="lyrics" hidden><p class="glow" id="ly"></p></div>
   </div>
 </main>
+
+<nav class="pages glow" aria-label="pages">
+  <a href="/uses/">devices</a>
+  <span>·</span>
+  <a href="https://github.com/adiyatik?tab=repositories" target="_blank" rel="noopener">projects</a>
+</nav>
 
 <div class="toast" id="toast"></div>
 
