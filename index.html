@@ -4,987 +4,249 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>adi — aidaid.lol</title>
-<meta name="description" content="im shit at coding, but yeah lol. all my socials here.">
+<meta name="description" content="yk where to find me">
 
-<!-- link preview (Discord, iMessage, X, etc.) -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aidaid.lol/">
 <meta property="og:site_name" content="aidaid.lol">
 <meta property="og:title" content="adi">
-<meta property="og:description" content="im shit at coding, but yeah lol. all my socials here.">
+<meta property="og:description" content="yk where to find me">
 <meta property="og:image" content="https://aidaid.lol/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="adi">
-<meta name="twitter:description" content="im shit at coding, but yeah lol. all my socials here.">
+<meta name="twitter:description" content="yk where to find me">
 <meta name="twitter:image" content="https://aidaid.lol/og.png">
-<meta name="theme-color" content="#e7b8ff">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M15 22l11 10-11 10' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M31 44h18' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 
-<!-- favicon -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M15 22l11 10-11 10' fill='none' stroke='%23e7b8ff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M31 44h18' stroke='%23f2f2f2' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
+  /* ============ edit me ============ */
   :root{
-    --bg:#000; --fg:#f2f2f2; --muted:#8c8c8c; --dim:#4d4d4d; --line:#1f1f1f;
-    --star:#e7b8ff;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+    --glow: rgba(255,255,255,.55);   /* text + icon glow */
+    --dim: .42;                      /* how dark the video gets (0 = none, 1 = black) */
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{background:var(--bg);color:var(--fg);font-family:var(--mono)}
-  body{min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  ::selection{background:var(--star);color:#000}
+  html,body{height:100%;background:#000;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{overflow:hidden}
+  ::selection{background:#fff;color:#000}
+  a{color:inherit;text-decoration:none}
+  button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
   [hidden]{display:none!important}
 
-  /* background: starfield + song-coloured glow */
-  #stars,#glow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-  #glow{opacity:0;transition:opacity 1.6s ease;
+  /* ---------- background video ---------- */
+  #bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
+    transform:scale(1.04);filter:blur(1.5px) saturate(.9);opacity:0;transition:opacity 1.2s ease}
+  #bg.on{opacity:1}
+  /* fallback when there's no video yet: slow drifting haze */
+  #haze{position:fixed;inset:-20%;z-index:0;
     background:
-      radial-gradient(70vw 55vh at 78% -8%,color-mix(in srgb,var(--np,var(--star)) 16%,transparent),transparent 70%),
-      radial-gradient(60vw 50vh at 8% 108%,color-mix(in srgb,var(--np,var(--star)) 9%,transparent),transparent 70%);
-    animation:breathe 14s ease-in-out infinite alternate}
-  body.np-on #glow{opacity:1}
-  body.bg-off #stars,body.bg-off #glow{display:none}
-  @keyframes breathe{from{transform:scale(1)}to{transform:scale(1.12) translateY(2vh)}}
-  a:focus-visible,button:focus-visible{outline:1px solid var(--star);outline-offset:3px;border-radius:3px}
+      radial-gradient(40% 35% at 30% 40%,rgba(120,90,170,.35),transparent 70%),
+      radial-gradient(35% 30% at 70% 60%,rgba(70,90,150,.3),transparent 70%),
+      radial-gradient(50% 40% at 50% 90%,rgba(160,150,190,.18),transparent 70%),#08070b;
+    animation:drift 22s ease-in-out infinite alternate}
+  @keyframes drift{to{transform:translate(4%,-3%) rotate(6deg) scale(1.08)}}
+  #shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:rgba(0,0,0,var(--dim))}
+  /* fisheye-ish vignette + rounded "lens" corners */
+  #lens{position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(ellipse 75% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 85%,rgba(0,0,0,.92) 100%);
+    box-shadow:inset 0 0 0 2px #000,inset 0 0 120px 30px rgba(0,0,0,.7);border-radius:28px}
+  /* fine dot grain, like the screen-door look */
+  #grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
+    background-image:radial-gradient(rgba(255,255,255,.55) .6px,transparent .7px);background-size:3px 3px}
 
-  /* shooting stars */
-  #sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-  body.shell-open .meteor{animation-play-state:paused}
-  .meteor{position:absolute;width:40px;height:3px;border-radius:3px;will-change:translate,opacity;
-    background:linear-gradient(90deg,transparent,var(--star));
-    box-shadow:0 0 8px var(--star),0 0 2px #fff;
-    transform:rotate(30deg);opacity:0;animation:fall linear infinite}
-  .meteor::after{content:"";position:absolute;right:-1px;top:-1px;width:5px;height:5px;
-    border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
-  @keyframes fall{0%{opacity:0;translate:0 0}10%{opacity:.9}80%{opacity:.9}100%{opacity:0;translate:340px 196px}}
+  /* ---------- center card ---------- */
+  main{position:relative;z-index:3;height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(520px,100%);
+    opacity:0;transform:translateY(10px) scale(.98);transition:opacity 1s ease .15s,transform 1s ease .15s}
+  body.in .card{opacity:1;transform:none}
+  .glow{text-shadow:0 0 10px var(--glow),0 0 24px rgba(255,255,255,.18)}
+  h1{font-size:38px;font-weight:600;letter-spacing:.01em;line-height:1.1}
+  .bio{margin-top:10px;font-size:17px;font-weight:500;opacity:.92}
+  .loc{margin-top:22px;display:flex;align-items:center;gap:5px;font-size:14px;opacity:.9}
+  .loc svg{width:12px;height:14px;filter:drop-shadow(0 0 5px var(--glow))}
 
-  main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:28px 0 96px}
-  @media (max-width:720px){main{padding-left:16px;padding-right:16px}}
+  .icons{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .icons a{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;
+    transition:transform .2s ease}
+  .icons a svg,.icons a img{width:30px;height:30px;fill:#fff;filter:drop-shadow(0 0 6px var(--glow)) drop-shadow(0 0 14px rgba(255,255,255,.25))}
+  .icons a img{width:26px;height:26px;border-radius:4px;image-rendering:pixelated}
+  .icons a:hover{transform:translateY(-3px) scale(1.08)}
+  .icons a::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;translate:-50% 4px;
+    white-space:nowrap;font-size:12px;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.6);
+    backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .15s,translate .15s}
+  .icons a:hover::after{opacity:1;translate:-50% 0}
 
-  /* header */
-  .term{display:flex;justify-content:space-between;gap:16px;font-size:14px;line-height:1.7;
-    color:var(--muted);padding:0 16px 18px;border-bottom:1px solid var(--line)}
-  .term .r{text-align:right;white-space:nowrap}
-  .caret{display:inline-block;width:.6em;height:1.1em;vertical-align:-.2em;background:var(--muted);
-    margin-left:2px;animation:blink 1s steps(1) infinite}
-  @keyframes blink{50%{opacity:0}}
-  .status{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted);
-    padding:16px 16px;border-bottom:1px solid var(--line)}
-  .srow{display:flex;align-items:center;gap:10px;min-width:0}
-  .srow .k{color:var(--dim);flex:none;width:7ch}
-  .sdot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
-  .sdot.online{background:#3ba55d;box-shadow:0 0 8px #3ba55d}
-  .sdot.idle{background:#faa61a;box-shadow:0 0 8px #faa61a}
-  .sdot.dnd{background:#ed4245;box-shadow:0 0 8px #ed4245}
-  .gicon{width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:4px;object-fit:cover}
-  .ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-  .np-song{color:var(--fg)}
-  .bar{flex:none;width:90px;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:var(--np,var(--star));box-shadow:0 0 6px var(--np,var(--star));transition:background .6s}
-  .np-t{flex:none;color:var(--dim);font-size:12px}
-  .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px;flex:none}
-  .eq b{width:2px;background:var(--star);animation:eq 1s ease-in-out infinite}
-  .eq b:nth-child(2){animation-delay:-.3s}.eq b:nth-child(3){animation-delay:-.6s}
-  @keyframes eq{0%,100%{height:3px}50%{height:12px}}
-  @media (max-width:520px){.bar,.np-t{display:none}}
+  .views{align-self:flex-start;margin-top:14px;margin-left:-60px;display:flex;align-items:center;gap:6px;font-size:13px;opacity:.9}
+  .views svg{width:15px;height:15px;fill:#fff;filter:drop-shadow(0 0 4px var(--glow))}
+  @media (max-width:640px){.views{align-self:center;margin-left:0}}
 
-  nav{font-size:14px;color:var(--muted);padding:18px 16px}
-  nav a,nav button{color:inherit;text-decoration:none;margin-right:14px;background:none;border:0;font:inherit;cursor:pointer}
-  nav a:hover,nav button:hover{color:var(--fg)}
-  nav kbd{font:inherit;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:4px}
+  /* ---------- player ---------- */
+  .player{margin-top:72px;width:min(560px,100%);display:flex;align-items:center;gap:12px;font-size:15px;opacity:.85}
+  .player .t{flex:none;width:38px;font-variant-numeric:tabular-nums;opacity:.85}
+  .player .t:first-child{text-align:right}
+  .seek{position:relative;flex:1;height:14px;cursor:pointer;display:flex;align-items:center}
+  .seek::before{content:"";position:absolute;left:0;right:0;height:1.5px;background:rgba(255,255,255,.35);border-radius:2px}
+  .seek i{position:relative;height:3px;width:0;background:#fff;border-radius:3px;box-shadow:0 0 8px var(--glow)}
+  .ctl{display:flex;align-items:center;gap:10px;margin-left:8px}
+  .ctl button{display:grid;place-items:center;width:22px;height:22px;opacity:.85;transition:opacity .15s,transform .15s}
+  .ctl button:hover{opacity:1;transform:scale(1.12)}
+  .ctl svg{width:14px;height:14px;fill:#fff;filter:drop-shadow(0 0 4px var(--glow))}
+  .ctl #pp svg{width:20px;height:20px}
+  .track{margin-top:10px;font-size:12px;opacity:.55;min-height:1em}
+  @media (max-width:520px){h1{font-size:32px}.bio{font-size:15px}.player{margin-top:48px;font-size:13px;gap:8px}.player .t{width:32px}}
 
-  /* reveal after typing */
-  .reveal{opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease}
-  .shown .reveal{opacity:1;transform:none}
-  .shown .reveal:nth-child(2){transition-delay:.08s}
+  /* ---------- click to enter ---------- */
+  #enter{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(0,0,0,.72);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;transition:opacity .7s ease}
+  #enter span{font-size:16px;letter-spacing:.08em;opacity:.85;animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.4}}
+  body.in #enter{opacity:0;pointer-events:none}
 
-  .hero{margin-top:80px}
-  .who{display:flex;align-items:center;gap:24px}
-  .av{position:relative;flex:none;width:96px;height:96px}
-  .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#111;
-    border:1px solid var(--line);box-shadow:0 0 30px rgba(231,184,255,.12)}
-  .av .sdot{position:absolute;right:2px;bottom:4px;width:22px;height:22px;border:4px solid #000}
-  @media (max-width:520px){.av{width:68px;height:68px}.av .sdot{width:18px;height:18px;border-width:3px}.who{gap:16px}}
-  .art{flex:none;width:28px;height:28px;border-radius:4px;object-fit:cover;
-    box-shadow:0 0 14px var(--np,var(--star));transition:box-shadow .6s}
-  /* konami */
-  body.pink{--fg:#ffe3f6;--muted:#d58fbf;--dim:#7a3f68;--line:#3a1630;--star:#ff4fd8}
-  body.pink,body.pink html{background:#0f0009}
-  body{transition:background .6s}
-  /* snake */
-  #snake{display:block;width:100%;height:100%;outline:none;flex:1;min-height:0}
-  h1{font-size:clamp(72px,14vw,112px);font-weight:700;letter-spacing:-.02em;line-height:1}
-  .bio{font-size:16px;color:var(--muted);margin-top:12px;line-height:1.6;max-width:44ch}
-  .bio b{color:var(--fg);font-weight:500}
-
-  h2{font-size:28px;font-weight:700;margin:68px 0 14px;display:flex;align-items:baseline;justify-content:space-between;padding-right:16px}
-  h2 .n{font-size:12px;font-weight:400;color:var(--dim);letter-spacing:.06em}
-  .rows{border-top:1px solid var(--line)}
-  .row{position:relative;display:flex;align-items:center;gap:16px;padding:17px 16px;border-bottom:1px solid var(--line);
-    color:inherit;text-decoration:none;transition:background .25s}
-  .row::before{content:"";position:absolute;left:0;top:50%;width:2px;height:0;translate:0 -50%;
-    background:var(--star);box-shadow:0 0 8px var(--star);transition:height .25s ease}
-  .row .id{flex:none;width:68px;font-size:14px;color:var(--dim);transition:color .2s}
-  .row .v{flex:none;font-size:24px;transition:translate .25s ease,color .2s}
-  .row .p{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;color:var(--muted);transition:color .2s}
-  .row .ar{font-style:normal;display:inline-block;width:1.1em;text-align:center;transition:translate .25s ease}
-  .row:hover,.row:focus-visible{background:linear-gradient(90deg,color-mix(in srgb,var(--star) 8%,transparent),transparent 75%)}
-  .row:hover::before,.row:focus-visible::before{height:56%}
-  .row:hover .v,.row:focus-visible .v{translate:6px 0;color:var(--star)}
-  .row:hover .p,.row:focus-visible .p{color:var(--star)}
-  .row:hover .id,.row:focus-visible .id{color:var(--muted)}
-  .row:not(.copy):hover .ar{translate:2px -2px}
-  .row:focus-visible{outline:none}
-  .row.done .ar{color:#7dff9a}
-  .shown .row{animation:rowin .5s ease both;animation-delay:calc(var(--i,0)*55ms + .12s)}
-  @keyframes rowin{from{opacity:0;transform:translateY(8px)}}
-  .mc{width:20px;height:20px;border-radius:3px;image-rendering:pixelated;flex:none}
-
-  footer{margin-top:68px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:14px;color:var(--dim);padding:0 16px}
-  footer a{color:inherit;text-decoration:none;margin-left:14px}
-  .dots{display:flex;gap:9px;align-items:center}
-  .dots button{width:10px;height:10px;border-radius:50%;background:var(--c);opacity:.45;padding:0;
-    transition:opacity .2s,transform .2s,box-shadow .2s}
-  .dots button:hover{opacity:1;transform:scale(1.3)}
-  .dots button.on{opacity:1;box-shadow:0 0 0 2px #000,0 0 0 3px var(--c),0 0 10px var(--c)}
-  @media (max-width:520px){footer{flex-wrap:wrap}.dots{order:3;width:100%;justify-content:center;margin-top:8px}}
-  footer button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
-  footer button:hover,footer a:hover{color:var(--star)}
-
-  .toast{position:fixed;left:50%;bottom:28px;translate:-50% 20px;opacity:0;z-index:30;
-    background:#0d0d0d;border:1px solid var(--line);color:var(--fg);font-size:13px;padding:10px 14px;border-radius:8px;
-    transition:opacity .25s,translate .25s;pointer-events:none}
+  .toast{position:fixed;left:50%;bottom:26px;translate:-50% 16px;opacity:0;z-index:11;font-size:13px;
+    padding:8px 13px;border-radius:8px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);transition:.25s}
   .toast.on{opacity:1;translate:-50% 0}
 
-  /* fake terminal */
-  #shell{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.82);
-    display:flex;align-items:flex-end;justify-content:center;padding:24px}
-  @media (min-width:720px){#shell{align-items:center}}
-  .win{width:100%;max-width:720px;height:min(460px,70vh);background:#070707;border:1px solid #262626;
-    border-radius:10px;box-shadow:0 20px 80px rgba(0,0,0,.8),0 0 40px rgba(231,184,255,.06);
-    display:flex;flex-direction:column;overflow:hidden}
-  .bar-top{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);
-    font-size:12px;color:var(--dim)}
-  .bar-top i{width:11px;height:11px;border-radius:50%;background:#262626;cursor:pointer}
-  .bar-top i:first-child{background:#ff5f57}
-  .bar-top span{margin-left:auto;margin-right:auto;transform:translateX(-20px)}
-  #out{flex:1;overflow-y:auto;padding:14px 16px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
-  #out .c{color:var(--muted)} #out .a{color:var(--star)} #out .d{color:var(--dim)} #out .e{color:#ff6b6b}
-  #out a{color:var(--star)}
-  .prompt{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);font-size:14px}
-  .prompt label{color:var(--star);flex:none}
-  .prompt input{flex:1;background:none;border:0;outline:0;color:var(--fg);font:inherit;caret-color:var(--star)}
-
-
-  /* custom cursor + sparkles */
-  #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
-  #cur{position:fixed;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;z-index:51;
-    transition:width .15s,height .15s,margin .15s,opacity .2s;opacity:0;will-change:transform;
-    background:radial-gradient(circle,color-mix(in srgb,var(--star) 45%,transparent) 0,transparent 65%);border-radius:50%}
-  #cur svg{width:100%;height:100%;animation:spin 6s linear infinite;will-change:transform}
-  #cur.big{width:34px;height:34px;margin:-17px 0 0 -17px}
-  #cur.down svg{transform:scale(.7)}
-  @keyframes spin{to{rotate:360deg}}
-  @media (pointer:fine){ html.cc, html.cc *{cursor:none!important} html.cc #cur{opacity:1} }
-  html.cc .prompt input{cursor:text!important}
-
-  /* glitch name */
-  h1#name{position:relative;display:inline-block;cursor:default}
-  h1#name.glitch::before,h1#name.glitch::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none}
-  h1#name.glitch::before{color:#ff4fd8;transform:translate(-3px,0);clip-path:inset(0 0 55% 0);mix-blend-mode:screen;animation:gl1 .25s steps(2) infinite}
-  h1#name.glitch::after{color:#4ff3ff;transform:translate(3px,0);clip-path:inset(50% 0 0 0);mix-blend-mode:screen;animation:gl2 .3s steps(2) infinite}
-  @keyframes gl1{0%{clip-path:inset(0 0 70% 0);transform:translate(-4px,-1px)}50%{clip-path:inset(30% 0 40% 0);transform:translate(3px,1px)}100%{clip-path:inset(60% 0 5% 0);transform:translate(-2px,0)}}
-  @keyframes gl2{0%{clip-path:inset(65% 0 0 0);transform:translate(4px,1px)}50%{clip-path:inset(10% 0 60% 0);transform:translate(-3px,-1px)}100%{clip-path:inset(40% 0 30% 0);transform:translate(2px,0)}}
-  @media (prefers-reduced-motion:reduce){#cur svg{animation:none}.meteor{display:none}.reveal{transition:none}#glow{animation:none}.shown .row{animation:none}.row .v,.row .ar{transition:none}}
-  @media (max-width:520px){.row{padding:15px 8px;gap:10px}.row .id{width:38px;font-size:11px}.row .v{font-size:20px}.row .p{font-size:11px;white-space:nowrap}.mc{width:16px;height:16px}h2{font-size:24px;margin-top:52px;padding-right:8px}.term{font-size:12px}}
-  @media (max-width:520px){main{padding-left:12px;padding-right:12px}}
+  @media (prefers-reduced-motion:reduce){#haze,#enter span{animation:none}.card{transition:none}}
 </style>
 </head>
 <body>
-<canvas id="stars" aria-hidden="true"></canvas>
-<div id="glow" aria-hidden="true"></div>
-<div id="sky" aria-hidden="true"></div>
 
-<main id="page">
-  <div class="term">
-    <div><span id="l1"></span><br><span id="l2"></span><span class="caret" id="caret"></span></div>
-    <div class="r">loc: ny, usa<br>time: <span id="clock">--:--</span><br>visitor: <span id="visits">#----</span><br>here rn: <span id="here">1</span></div>
-  </div>
+<div id="haze"></div>
+<!-- drop your clip in the repo as bg.mp4 (and optionally bg.webm) -->
+<video id="bg" autoplay muted loop playsinline preload="auto">
+  <source src="/bg.webm" type="video/webm">
+  <source src="/bg.mp4" type="video/mp4">
+</video>
+<div id="shade"></div>
+<div id="lens"></div>
+<div id="grain"></div>
 
-  <div class="status reveal" id="status">
-    <div class="srow"><span class="k">discord</span><span class="sdot" id="sdot"></span><span id="stext" class="ellip">offline</span></div>
-    <div class="srow" id="np" hidden>
-      <span class="k">spotify</span>
-      <img class="art" id="np-art" alt="" hidden>
-      <span class="eq"><b></b><b></b><b></b></span>
-      <a id="np-link" class="ellip" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="np-song" id="np-song"></span> <span class="d">—</span> <span id="np-artist"></span></a>
-      <span class="bar"><i id="np-bar"></i></span>
-      <span class="np-t" id="np-t"></span>
+<div id="enter" role="button" tabindex="0" aria-label="enter site"><span class="glow">click to enter</span></div>
+
+<main>
+  <div class="card">
+    <h1 class="glow">adi</h1>
+    <p class="bio glow">yk where to find me</p>
+    <p class="loc glow">
+      <svg viewBox="0 0 12 16" aria-hidden="true"><path fill="#fff" d="M6 0a6 6 0 0 0-6 6c0 4.5 6 10 6 10s6-5.5 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 6 3.8a2.2 2.2 0 0 1 0 4.4z"/></svg>
+      NY
+    </p>
+
+    <nav class="icons" aria-label="socials">
+      <a href="https://discord.com/users/1486589944217604227" id="discord" data-tip="discord" target="_blank" rel="noopener" aria-label="discord"><svg viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
+      <a href="https://github.com/adiyatik" data-tip="github" target="_blank" rel="noopener" aria-label="github"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+      <a href="https://www.instagram.com/adiyatnz" data-tip="@adiyatnz" target="_blank" rel="noopener" aria-label="instagram"><svg viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+      <a href="https://www.tiktok.com/@4diy4t" data-tip="@4diy4t" target="_blank" rel="noopener" aria-label="tiktok"><svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+      <a href="mailto:hi@aidaid.lol" id="email" data-tip="hi@aidaid.lol" aria-label="email"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm.8 2.2v.3l8.2 5.6 8.2-5.6v-.3zm0 2.7V17h16.4V9.9l-8.2 5.5z"/></svg></a>
+      <a href="https://namemc.com/profile/knqr.5" data-tip="knqr" target="_blank" rel="noopener" aria-label="namemc"><img id="mc" alt="" src="https://mc-heads.net/avatar/knqr/52"></a>
+    </nav>
+
+    <div class="views glow" title="views">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg>
+      <span id="views">—</span>
     </div>
-    <div class="srow" id="gh" hidden>
-      <span class="k">github</span>
-      <a id="gh-link" class="ellip" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">pushed to <span class="np-song" id="gh-repo"></span> <span class="d">·</span> <span id="gh-ago"></span></a>
-    </div>
-  </div>
 
-  <nav class="reveal"><a href="#">Home</a><a href="/uses/">Setup</a><button type="button" id="open-shell">Terminal<kbd>/</kbd></button></nav>
-
-  <div class="reveal">
-    <section class="hero">
-      <div class="who">
-        <div class="av" id="av" hidden><img id="av-img" alt="adi's discord avatar"><span class="sdot" id="av-dot"></span></div>
-        <h1 id="name" data-text="adi">adi</h1>
+    <div class="player glow">
+      <span class="t" id="cur">0:00</span>
+      <div class="seek" id="seek" role="slider" aria-label="seek"><i id="fill"></i></div>
+      <span class="t" id="dur">0:00</span>
+      <div class="ctl">
+        <button id="prev" aria-label="previous"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+        <button id="pp" aria-label="play/pause"><svg viewBox="0 0 16 16" id="ppi"><path d="M4 2l10 6-10 6z"/></svg></button>
+        <button id="next" aria-label="next"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
       </div>
-      <p class="bio">im shit at coding, but yeah <b>lol</b>. wanted to build smth interesting and simple so here it is, <b>all my socials below</b>.</p>
-    </section>
-
-    <h2>making <span class="n">01</span></h2>
-    <div class="rows">
-      <a class="row" href="https://github.com/adiyatik/driftwall" target="_blank" rel="noopener" style="--i:0"><span class="id">0x00</span><span class="v">driftwall</span><span class="p"><span>mac wallpapers</span><span id="dw-stars" hidden></span><i class="ar">↗</i></span></a>
     </div>
-
-    <h2>find me <span class="n">06</span></h2>
-    <div class="rows">
-      <a class="row copy" id="discord-row" href="https://discord.com/users/1486589944217604227" target="_blank" rel="noopener" style="--i:0"><span class="id">0x00</span><span class="v">discord</span><span class="p"><span id="dhandle">add me</span><i class="ar">⧉</i></span></a>
-      <a class="row copy" id="email-row" href="mailto:hi@aidaid.lol" style="--i:1"><span class="id">0x01</span><span class="v">email</span><span class="p"><span>hi@aidaid.lol</span><i class="ar">⧉</i></span></a>
-      <a class="row" href="https://github.com/adiyatik" target="_blank" rel="noopener" style="--i:2"><span class="id">0x02</span><span class="v">github</span><span class="p"><span>adiyatik</span><i class="ar">↗</i></span></a>
-      <a class="row" href="https://www.instagram.com/adiyatnz" target="_blank" rel="noopener" style="--i:3"><span class="id">0x03</span><span class="v">instagram</span><span class="p"><span>@adiyatnz</span><i class="ar">↗</i></span></a>
-      <a class="row" href="https://www.tiktok.com/@4diy4t" target="_blank" rel="noopener" style="--i:4"><span class="id">0x04</span><span class="v">tiktok</span><span class="p"><span>@4diy4t</span><i class="ar">↗</i></span></a>
-      <a class="row" href="https://namemc.com/profile/knqr.5" target="_blank" rel="noopener" style="--i:5"><span class="id">0x05</span><span class="v">namemc</span><span class="p"><img class="mc" id="mc-head" alt="" width="20" height="20"><span>knqr</span><i class="ar">↗</i></span></a>
-    </div>
-
-    <footer>
-      <span>aidaid.lol<a id="upd" href="https://github.com/adiyatik/aidaid" target="_blank" rel="noopener">source ↗</a></span>
-      <div class="dots" id="dots" role="group" aria-label="theme colour"></div>
-      <button id="lol" type="button">lol</button>
-    </footer>
+    <div class="track glow" id="track"></div>
   </div>
 </main>
 
 <div class="toast" id="toast"></div>
-<canvas id="fx" aria-hidden="true"></canvas>
-<div id="cur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 0c.8 6.4 4.8 10.6 12 12-7.2 1.4-11.2 5.6-12 12-.8-6.4-4.8-10.6-12-12C7.2 10.6 11.2 6.4 12 0z" fill="#fff"/></svg></div>
-
-<div id="shell" hidden>
-  <div class="win" role="dialog" aria-label="terminal">
-    <div class="bar-top"><i id="close-shell" title="close"></i><i></i><i></i><span>adi@aidaid.lol: ~</span></div>
-    <div id="out"></div>
-    <form class="prompt" id="pform" autocomplete="off">
-      <label for="cmd">guest@aidaid:~$</label>
-      <input id="cmd" spellcheck="false" autocapitalize="off">
-    </form>
-  </div>
-</div>
 
 <script>
-/* ---------- config ---------- */
-const DISCORD_ID = '1486589944217604227';
-const GITHUB_USER = 'adiyatik';
-const LINKS = {
-  discord:   'https://discord.com/users/' + DISCORD_ID,
-  github:    'https://github.com/' + GITHUB_USER,
-  instagram: 'https://www.instagram.com/adiyatnz',
-  tiktok:    'https://www.tiktok.com/@4diy4t',
-  namemc:    'https://namemc.com/profile/knqr.5',
+/* ============ edit me ============
+   songs: put mp3s in /music/ and list them here.
+   leave it empty and the player just controls the background video's own sound. */
+const TRACKS = [
+  // { title: 'song name — artist', src: '/music/song.mp3' },
+];
+
+const $ = id => document.getElementById(id);
+const bg = $('bg'), haze = $('haze');
+const PLAY = '<path d="M4 2l10 6-10 6z"/>', PAUSE = '<path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/>';
+
+/* background video: fade in once it can play, keep the haze if there's no file */
+function showBg(){ bg.classList.add('on'); setTimeout(() => haze.hidden = true, 1300); }
+if (bg.readyState >= 3) showBg(); else bg.addEventListener('canplay', showBg, { once: true });
+
+/* ---------- player ---------- */
+const audio = TRACKS.length ? new Audio() : null;
+const media = () => audio || bg;           // what the player controls
+let ti = 0;
+function load(i, play){
+  if (!audio) return;
+  ti = (i + TRACKS.length) % TRACKS.length;
+  audio.src = TRACKS[ti].src;
+  $('track').textContent = TRACKS[ti].title || '';
+  if (play) audio.play().catch(()=>{});
+}
+if (audio){ audio.addEventListener('ended', () => load(ti + 1, true)); load(0, false); }
+
+const fmt = s => !isFinite(s) ? '0:00' : Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+function ui(){
+  const m = media(), playing = audio ? !audio.paused : (!bg.paused && !bg.muted);
+  $('ppi').innerHTML = playing ? PAUSE : PLAY;
+  $('cur').textContent = fmt(m.currentTime);
+  $('dur').textContent = fmt(m.duration);
+  $('fill').style.width = (m.duration ? m.currentTime / m.duration * 100 : 0) + '%';
+}
+setInterval(ui, 250);
+
+function toggle(){
+  if (audio){ audio.paused ? audio.play().catch(()=>{}) : audio.pause(); }
+  else { bg.muted = !bg.muted; if (bg.paused) bg.play().catch(()=>{}); }
+  ui();
+}
+$('pp').onclick = toggle;
+$('prev').onclick = () => { const m = media(); if (audio && m.currentTime < 3) load(ti - 1, true); else m.currentTime = 0; };
+$('next').onclick = () => { if (audio) load(ti + 1, true); else bg.currentTime = 0; };
+$('seek').onclick = e => {
+  const m = media(), r = e.currentTarget.getBoundingClientRect();
+  if (m.duration) m.currentTime = (e.clientX - r.left) / r.width * m.duration;
 };
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const THEMES = { pink:'#e7b8ff', hot:'#ff4fd8', green:'#7dff9a', blue:'#7cc4ff', orange:'#ffb36b', red:'#ff6b6b', yellow:'#ffe66b', white:'#ffffff' };
-function setTheme(name){
-  document.documentElement.style.setProperty('--star', THEMES[name]);
-  document.body.style.setProperty('--star', THEMES[name]);
-  try{ localStorage.setItem('aidaid-theme', name); }catch(e){}
-  window.refreshStarCol && refreshStarCol();
-  markTheme(name); drawFavicon();
-}
-// theme picker (footer dots)
-const dotsEl = document.getElementById('dots');
-for (const [name, c] of Object.entries(THEMES)){
-  const b = document.createElement('button');
-  b.type = 'button'; b.title = name; b.dataset.t = name; b.setAttribute('aria-label', name + ' theme'); b.style.setProperty('--c', c);
-  b.onclick = () => setTheme(name);
-  dotsEl.appendChild(b);
-}
-function markTheme(name){ dotsEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === name)); }
-// favicon: the >_ icon in the theme colour, with a live discord status dot
-let favStatus = null;
-function drawFavicon(){
-  try{
-    const c = document.createElement('canvas'); c.width = c.height = 64;
-    const x = c.getContext('2d');
-    const star = getComputedStyle(document.body).getPropertyValue('--star').trim() || '#e7b8ff';
-    x.fillStyle = '#000';
-    if (x.roundRect){ x.beginPath(); x.roundRect(0,0,64,64,14); x.fill(); } else x.fillRect(0,0,64,64);
-    x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round';
-    x.strokeStyle = star; x.beginPath(); x.moveTo(15,22); x.lineTo(26,32); x.lineTo(15,42); x.stroke();
-    x.strokeStyle = '#f2f2f2'; x.beginPath(); x.moveTo(31,44); x.lineTo(49,44); x.stroke();
-    if (favStatus){
-      x.fillStyle = '#000'; x.beginPath(); x.arc(49,17,16,0,7); x.fill();
-      x.fillStyle = {online:'#3ba55d',idle:'#faa61a',dnd:'#ed4245'}[favStatus] || '#6b6b6b';
-      x.beginPath(); x.arc(49,17,11,0,7); x.fill();
-    }
-    document.querySelector('link[rel=icon]').href = c.toDataURL('image/png');
-  }catch(e){}
-}
-markTheme('pink');
-try{ const t = localStorage.getItem('aidaid-theme'); if (t && THEMES[t]) setTheme(t); }catch(e){}
 
-/* ---------- clock ---------- */
-const clock = document.getElementById('clock');
-function nyTime(opts){ try{ return new Date().toLocaleTimeString('en-US',Object.assign({timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hour12:false},opts||{})); }catch(e){ return '--:--'; } }
-function nyHour(){ try{ return (+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',hour12:false}).format(new Date())) % 24; }catch(e){ return 12; } }
-function tick(){ clock.textContent = nyTime() + ' et'; }
-tick(); setInterval(tick, 15000);
-
-/* ---------- typing intro ---------- */
-const page = document.getElementById('page');
-async function typeInto(el, text, speed){
-  for (const ch of text){ el.textContent += ch; await new Promise(r=>setTimeout(r, speed + Math.random()*40)); }
+/* ---------- click to enter (browsers only allow sound after a click) ---------- */
+function enter(){
+  if (document.body.classList.contains('in')) return;
+  document.body.classList.add('in');
+  if (audio) audio.play().catch(()=>{});
+  else { bg.muted = false; bg.play().catch(()=>{}); }
+  ui();
 }
-(async ()=>{
-  const l1=document.getElementById('l1'), l2=document.getElementById('l2');
-  if (reduced){ l1.textContent='$ curl aidaid.lol'; l2.textContent='#!/usr/bin/env adi'; page.classList.add('shown'); return; }
-  await new Promise(r=>setTimeout(r,350));
-  await typeInto(l1,'$ curl aidaid.lol',45);
-  await new Promise(r=>setTimeout(r,250));
-  await typeInto(l2,'#!/usr/bin/env adi',30);
-  page.classList.add('shown');
-})();
+$('enter').addEventListener('click', enter);
+$('enter').addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && enter());
 
-/* ---------- toast + copy ---------- */
-const toastEl=document.getElementById('toast'); let tt;
-function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>toastEl.classList.remove('on'),1800); }
-async function copy(text){
-  try{ await navigator.clipboard.writeText(text); return true; }catch(e){ return false; }
-}
+/* ---------- copy email / discord ---------- */
+const toastEl = $('toast'); let tt;
+function toast(t){ toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 1600); }
+async function copy(t){ try{ await navigator.clipboard.writeText(t); return true; }catch(e){ return false; } }
+$('email').onclick = async e => { if (await copy('hi@aidaid.lol')){ e.preventDefault(); toast('copied hi@aidaid.lol'); } };
+$('discord').onclick = async e => { if (await copy('yattoo')){ e.preventDefault(); toast('copied discord: yattoo'); } };
+$('mc').onerror = function(){ this.onerror = null; this.src = 'https://minotar.net/helm/knqr/52.png'; };
 
-/* ---------- rows ---------- */
-// copy rows: copy on click, with a tick in the row itself
-const EMAIL = 'hi@aidaid.lol';
-function flash(row){
-  const ar = row.querySelector('.ar'), was = ar.textContent;
-  if (row.classList.contains('done')) return;
-  row.classList.add('done'); ar.textContent = '✓';
-  setTimeout(()=>{ row.classList.remove('done'); ar.textContent = was; }, 1400);
-}
-document.getElementById('email-row').addEventListener('click', async e=>{
-  e.preventDefault();
-  if (await copy(EMAIL)){ flash(e.currentTarget); toast('copied ' + EMAIL); } else location.href = 'mailto:' + EMAIL;
-});
-document.getElementById('discord-row').addEventListener('click', async e=>{
-  e.preventDefault();
-  const row = e.currentTarget, name = presence?.discord_user?.username;
-  if (name && await copy(name)){ flash(row); toast('copied discord: ' + name); }
-  else window.open(LINKS.discord,'_blank','noopener');
-});
-// minecraft head (pixel avatar of the skin)
-(()=>{
-  const MC_NAME = 'knqr', img = document.getElementById('mc-head');
-  const srcs = ['https://mc-heads.net/avatar/' + MC_NAME + '/40', 'https://minotar.net/helm/' + MC_NAME + '/40.png'];
-  let i = 0;
-  img.onerror = ()=>{ if (++i < srcs.length) img.src = srcs[i]; else img.remove(); };
-  img.src = srcs[0];
-})();
-
-/* ---------- Lanyard: discord status + spotify ---------- */
-let presence = null;
-const sdot=document.getElementById('sdot'), stext=document.getElementById('stext');
-const np=document.getElementById('np');
-function fmt(ms){ ms=Math.max(0,ms); const s=Math.floor(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
-function render(){
-  if (!presence) return;
-  const st = presence.discord_status || 'offline';
-  sdot.className = 'sdot ' + st;
-  if (st !== favStatus){ favStatus = st; drawFavicon(); }
-  let label = {online:'online',idle:'idle',dnd:'do not disturb',offline:'offline'}[st] || st;
-  if (st === 'offline'){ const h = nyHour(); if (h >= 3 && h < 10) label = 'offline · probably asleep'; }
-  const game = (presence.activities||[]).find(a=>a.type===0);
-  const custom = (presence.activities||[]).find(a=>a.type===4 && a.state);
-  stext.textContent = '';
-  stext.append(label);
-  if (game){
-    stext.append(' · playing ');
-    const ic = gameIcon(game);
-    if (ic){ const im = new Image(); im.className = 'gicon'; im.alt = ''; im.src = ic; im.onerror = ()=>im.remove(); stext.append(im); }
-    stext.append(game.name);
-    if (game.timestamps && game.timestamps.start){ const t = document.createElement('span'); t.className = 'gtime'; t.dataset.start = game.timestamps.start; stext.append(' · ', t); }
-  } else if (custom) stext.append(' · "' + custom.state + '"');
-  tickGame();
-  const u = presence.discord_user;
-  if (u?.username) document.getElementById('dhandle').textContent = u.username;
-  // avatar
-  document.getElementById('av-dot').className = 'sdot ' + st;
-  if (u?.avatar){
-    const ext = u.avatar.startsWith('a_') ? 'gif' : 'png';
-    const src = 'https://cdn.discordapp.com/avatars/' + u.id + '/' + u.avatar + '.' + ext + '?size=256';
-    const img = document.getElementById('av-img');
-    if (img.dataset.src !== src){ img.dataset.src = src; img.onload = ()=>document.getElementById('av').hidden=false; img.src = src; }
-  }
-
-  if (presence.listening_to_spotify && presence.spotify){
-    const sp = presence.spotify;
-    np.hidden = false;
-    document.getElementById('np-song').textContent = sp.song;
-    document.getElementById('np-artist').textContent = (sp.artist||'').replace(/;/g, ',');
-    document.getElementById('np-link').href = sp.track_id ? 'https://open.spotify.com/track/' + sp.track_id : '#';
-    setArt(sp.album_art_url);
-  } else np.hidden = true;
-  document.body.classList.toggle('np-on', !np.hidden);
-}
-// album art + glow in the album's main color
-function setArt(url){
-  const art = document.getElementById('np-art');
-  if (!url){ art.hidden = true; return; }
-  if (art.dataset.src === url) return;
-  art.dataset.src = url;
-  const probe = new Image(); probe.crossOrigin = 'anonymous';
-  probe.onload = ()=>{
-    try{
-      const c = document.createElement('canvas'); c.width = c.height = 16;
-      const x = c.getContext('2d'); x.drawImage(probe,0,0,16,16);
-      const d = x.getImageData(0,0,16,16).data;
-      let r=0,g=0,b=0,n=0;
-      for (let i=0;i<d.length;i+=4){
-        const mx=Math.max(d[i],d[i+1],d[i+2]), mn=Math.min(d[i],d[i+1],d[i+2]);
-        const w = (mx-mn) + 10;               // favour colourful pixels
-        r+=d[i]*w; g+=d[i+1]*w; b+=d[i+2]*w; n+=w;
-      }
-      r=r/n; g=g/n; b=b/n;
-      const m = 255/Math.max(r,g,b,1);       // brighten so the glow pops
-      const col = 'rgb('+Math.round(r*m*.9)+','+Math.round(g*m*.9)+','+Math.round(b*m*.9)+')';
-      document.documentElement.style.setProperty('--np', col);
-    }catch(e){ document.documentElement.style.removeProperty('--np'); }
-  };
-  probe.src = url;
-  art.src = url; art.hidden = false;
-}
-function progress(){
-  const sp = presence?.listening_to_spotify && presence.spotify;
-  if (!sp || !sp.timestamps) return;
-  const {start,end} = sp.timestamps, now=Date.now();
-  const pct = Math.min(100, Math.max(0, (now-start)/(end-start)*100));
-  document.getElementById('np-bar').style.width = pct + '%';
-  document.getElementById('np-t').textContent = fmt(now-start) + ' / ' + fmt(end-start);
-}
-setInterval(progress, 1000);
-
-// live websocket, with REST fallback
-function connect(){
-  let ws, hb;
-  try{ ws = new WebSocket('wss://api.lanyard.rest/socket'); }catch(e){ return poll(); }
-  ws.onmessage = ev => {
-    const m = JSON.parse(ev.data);
-    if (m.op === 1){
-      ws.send(JSON.stringify({op:2, d:{subscribe_to_id: DISCORD_ID}}));
-      hb = setInterval(()=>ws.readyState===1 && ws.send(JSON.stringify({op:3})), m.d.heartbeat_interval);
-    } else if (m.op === 0 && (m.t==='INIT_STATE' || m.t==='PRESENCE_UPDATE')){
-      presence = m.d; render(); progress();
-    }
-  };
-  ws.onclose = () => { clearInterval(hb); setTimeout(connect, 5000); };
-  ws.onerror = () => { try{ ws.close(); }catch(e){} };
-}
-async function poll(){
-  try{
-    const r = await fetch('https://api.lanyard.rest/v1/users/' + DISCORD_ID);
-    const j = await r.json();
-    if (j.success){ presence = j.data; render(); progress(); }
-  }catch(e){}
-  setTimeout(poll, 15000);
-}
-connect();
-
-
-/* ---------- game icon + timer ---------- */
-function gameIcon(a){
-  const li = a.assets && (a.assets.large_image || a.assets.small_image);
-  if (li){
-    if (li.startsWith('mp:')) return 'https://media.discordapp.net/' + li.slice(3);
-    if (a.application_id && !li.includes(':')) return 'https://cdn.discordapp.com/app-assets/' + a.application_id + '/' + li + '.png';
-  }
-  return null;
-}
-function dur(ms){
-  const m = Math.floor(ms/60000), h = Math.floor(m/60);
-  return h ? h + 'h ' + (m%60) + 'm' : Math.max(1,m) + 'm';
-}
-function tickGame(){
-  document.querySelectorAll('.gtime').forEach(t=>{ t.textContent = dur(Date.now() - +t.dataset.start); });
-}
-setInterval(tickGame, 30000);
-
-/* ---------- github: last push ---------- */
-function ago(ms){
-  const m = Math.floor(ms/60000), h = Math.floor(m/60), d = Math.floor(h/24);
-  return d ? d + 'd ago' : h ? h + 'h ago' : m > 1 ? m + 'm ago' : 'just now';
-}
-let lastPush = null;
-function showPush(){
-  if (!lastPush) return;
-  document.getElementById('gh-repo').textContent = lastPush.name;
-  document.getElementById('gh-ago').textContent = ago(Date.now() - lastPush.at);
-  document.getElementById('gh-link').href = lastPush.url;
-  document.getElementById('gh').hidden = false;
-  const st = document.getElementById('dw-stars');
-  if (lastPush.stars > 0){ st.textContent = '· ★ ' + lastPush.stars; st.hidden = false; }
-}
-(async ()=>{
-  const KEY = 'aidaid-gh2';
-  try{ const c = JSON.parse(sessionStorage.getItem(KEY)); if (c && Date.now() - c.t < 6e5) lastPush = c.v; }catch(e){}
-  if (!lastPush){
-    try{
-      const r = await fetch('https://api.github.com/users/' + GITHUB_USER + '/repos?sort=pushed&per_page=100');
-      const j = r.ok ? await r.json() : [];
-      if (j[0] && j[0].pushed_at){
-        const dw = j.find(r => r.name === 'driftwall');
-        lastPush = { name: j[0].name, url: j[0].html_url, at: Date.parse(j[0].pushed_at), stars: dw ? dw.stargazers_count : 0 };
-        try{ sessionStorage.setItem(KEY, JSON.stringify({t:Date.now(), v:lastPush})); }catch(e){}
-      }
-    }catch(e){}
-  }
-  showPush(); setInterval(showPush, 60000);
-})();
-
-/* ---------- footer: site last updated ---------- */
-(async ()=>{
-  const KEY = 'aidaid-upd', el = document.getElementById('upd');
-  let at = 0;
-  try{ const c = JSON.parse(sessionStorage.getItem(KEY)); if (c && Date.now() - c.t < 6e5) at = c.v; }catch(e){}
-  if (!at){
-    try{
-      const r = await fetch('https://api.github.com/repos/' + GITHUB_USER + '/aidaid/commits?per_page=1');
-      const j = r.ok ? await r.json() : [];
-      at = Date.parse(j[0] && j[0].commit && j[0].commit.committer.date) || 0;
-      if (at) try{ sessionStorage.setItem(KEY, JSON.stringify({t:Date.now(), v:at})); }catch(e){}
-    }catch(e){}
-  }
-  if (at){ window.siteUpdated = at; el.textContent = 'updated ' + ago(Date.now() - at) + ' ↗'; el.title = 'view source on github'; }
-})();
-
-/* ---------- starfield ---------- */
-(()=>{
-  const cv = document.getElementById('stars'), g = cv.getContext('2d');
-  let W = 0, H = 0, stars = [], mx = 0, my = 0, px = 0, py = 0, raf = 0, frame = 0, tint = '#e7b8ff';
-  let on = true; try{ on = localStorage.getItem('aidaid-bg') !== 'off'; }catch(e){}
-  function build(){
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = innerWidth; H = innerHeight;
-    cv.width = W*dpr; cv.height = H*dpr; g.setTransform(dpr,0,0,dpr,0,0);
-    const n = Math.round(Math.min(240, W*H/8000));
-    stars = [];
-    for (let i=0;i<n;i++){
-      const z = Math.random();                       // depth: 0 far, 1 near
-      stars.push({ x:Math.random()*W, y:Math.random()*H, z, r:.4 + z*.9,
-        ph:Math.random()*6.28, sp:.3 + Math.random()*1.1, tint:Math.random() < .16 });
-    }
-  }
-  const wrap = (v, m) => ((v % m) + m) % m;
-  function draw(t){
-    if (frame++ % 90 === 0) tint = getComputedStyle(document.body).getPropertyValue('--star').trim() || tint;
-    px += (mx - px)*.04; py += (my - py)*.04;
-    const sy = window.scrollY || 0;
-    g.clearRect(0,0,W,H);
-    for (const s of stars){
-      const d = .25 + s.z*.75;
-      const x = wrap(s.x + t*.0035*d + px*d*22, W + 8) - 4;
-      const y = wrap(s.y - sy*.06*d + py*d*22, H + 8) - 4;
-      g.globalAlpha = (.18 + s.z*.5) * (.55 + .45*Math.sin(t*.001*s.sp + s.ph));
-      g.fillStyle = s.tint ? tint : '#fff';
-      g.beginPath(); g.arc(x, y, s.r, 0, 6.3); g.fill();
-    }
-    g.globalAlpha = 1;
-  }
-  function loop(t){ draw(t); raf = requestAnimationFrame(loop); }
-  function start(){ cancelAnimationFrame(raf); raf = 0; if (!on || document.hidden) return; if (reduced) draw(0); else raf = requestAnimationFrame(loop); }
-  function apply(){ document.body.classList.toggle('bg-off', !on); start(); }
-  addEventListener('resize', ()=>{ if (innerWidth !== W || Math.abs(innerHeight - H) > 140){ build(); if (reduced && on) draw(0); } });
-  document.addEventListener('visibilitychange', start);
-  if (matchMedia('(pointer:fine)').matches) addEventListener('mousemove', e=>{ mx = e.clientX/innerWidth - .5; my = e.clientY/innerHeight - .5; });
-  window.toggleBg = v => { on = v == null ? !on : v; try{ localStorage.setItem('aidaid-bg', on ? 'on' : 'off'); }catch(e){} apply(); return on; };
-  build(); apply();
-})();
-
-/* ---------- here rn (1-minute buckets) ---------- */
-(()=>{
-  const el = document.getElementById('here'), base = 'https://abacus.jasoncameron.dev';
-  let lastB = -1, cur = 0, prev = 0;
-  async function beat(){
-    const b = Math.floor(Date.now()/60000);
-    if (b === lastB) return;
-    lastB = b;
-    try{ const j = await (await fetch(base + '/hit/aidaid.lol/here-' + b)).json(); cur = j.value || 1; }catch(e){ cur = 1; }
-    try{ const r = await fetch(base + '/get/aidaid.lol/here-' + (b-1)); prev = r.ok ? ((await r.json()).value || 0) : 0; }catch(e){ prev = 0; }
-    el.textContent = Math.max(1, cur, prev);
-  }
-  beat(); setInterval(()=>{ if (!document.hidden) beat(); }, 10000);
-})();
-
-/* ---------- shooting stars ---------- */
-const sky=document.getElementById('sky');
-let party=false;
-function spawnStars(n){
-  for (let i=0;i<n;i++){
-    const m=document.createElement('span'); m.className='meteor';
-    m.style.left=(Math.random()*110-15)+'vw';
-    m.style.top=(Math.random()*100-10)+'vh';
-    m.style.animationDuration=(5+Math.random()*7)/(party?3:1)+'s';
-    m.style.animationDelay=(-Math.random()*12)+'s';
-    sky.appendChild(m);
-  }
-}
-spawnStars(18);
-document.addEventListener('visibilitychange',()=>document.body.classList.toggle('shell-open', document.hidden || !shell.hidden));
-
-/* ---------- view counter (abacus) ---------- */
-(async ()=>{
-  const el = document.getElementById('visits');
+/* ---------- view counter (same counter as before, so the number carries over) ---------- */
+(async () => {
   let counted = false; try{ counted = sessionStorage.getItem('aidaid-counted') === '1'; }catch(e){}
-  const url = 'https://abacus.jasoncameron.dev/' + (counted ? 'get' : 'hit') + '/aidaid.lol/visits';
   try{
-    const r = await fetch(url); const j = await r.json();
-    if (typeof j.value === 'number'){
-      el.textContent = '#' + String(j.value).padStart(4,'0');
-      try{ sessionStorage.setItem('aidaid-counted','1'); }catch(e){}
-    } else el.textContent = '#????';
-  }catch(e){ el.textContent = '#????'; }
+    const j = await (await fetch('https://abacus.jasoncameron.dev/' + (counted ? 'get' : 'hit') + '/aidaid.lol/visits')).json();
+    if (typeof j.value === 'number'){ $('views').textContent = j.value.toLocaleString(); try{ sessionStorage.setItem('aidaid-counted','1'); }catch(e){} }
+  }catch(e){}
 })();
-
-/* ---------- glitch name ---------- */
-(()=>{
-  const h = document.getElementById('name'), real = 'adi', chars = '!<>-_\\/[]{}=+*^?#@$%&01';
-  let busy = false;
-  function glitch(){
-    if (busy) return; busy = true; h.classList.add('glitch');
-    let t = 0;
-    const iv = setInterval(()=>{
-      t++;
-      const txt = real.split('').map((c,i)=> t > 6 + i*3 ? c : chars[Math.floor(Math.random()*chars.length)]).join('');
-      h.textContent = txt; h.dataset.text = txt;
-      if (t > 6 + real.length*3){ clearInterval(iv); h.textContent = real; h.dataset.text = real; setTimeout(()=>{ h.classList.remove('glitch'); busy = false; }, 120); }
-    }, 45);
-  }
-  h.addEventListener('mouseenter', glitch);
-  h.addEventListener('touchstart', glitch, {passive:true});
-})();
-
-/* ---------- custom cursor, trail + click sparkles ---------- */
-(()=>{
-  const fx = document.getElementById('fx'), g = fx.getContext('2d'), cur = document.getElementById('cur');
-  const fine = matchMedia('(pointer:fine)').matches;
-  let W, H, dpr = Math.min(2, window.devicePixelRatio || 1);
-  function size(){ W = innerWidth; H = innerHeight; fx.width = W*dpr; fx.height = H*dpr; g.setTransform(dpr,0,0,dpr,0,0); }
-  size(); addEventListener('resize', size);
-  const parts = [];
-  let col = '#e7b8ff', running = false;
-  window.refreshStarCol = () => { col = getComputedStyle(document.body).getPropertyValue('--star').trim() || '#e7b8ff'; };
-  refreshStarCol();
-  function add(x, y, vx, vy, life, r){ parts.push({x,y,vx,vy,life,max:life,r}); if (!running){ running = true; requestAnimationFrame(loop); } }
-  if (fine){
-    document.documentElement.classList.add('cc');
-    let lx = 0, ly = 0;
-    addEventListener('mousemove', e=>{
-      cur.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
-      const d = Math.hypot(e.clientX-lx, e.clientY-ly);
-      if (!reduced && d > 6){ lx = e.clientX; ly = e.clientY;
-        add(e.clientX + (Math.random()-.5)*6, e.clientY + (Math.random()-.5)*6, (Math.random()-.5)*.4, Math.random()*.5+.2, 40 + Math.random()*20, 1 + Math.random()*1.6); }
-      const t = e.target.closest && e.target.closest('a,button,#name,.bar-top i');
-      cur.classList.toggle('big', !!t);
-    });
-    addEventListener('mousedown', ()=>cur.classList.add('down'));
-    addEventListener('mouseup', ()=>cur.classList.remove('down'));
-    document.addEventListener('mouseleave', ()=>cur.style.opacity = 0);
-    document.addEventListener('mouseenter', ()=>cur.style.opacity = '');
-  }
-  addEventListener('pointerdown', e=>{
-    if (reduced) return;
-    const n = 14;
-    for (let i=0;i<n;i++){
-      const a = (i/n)*Math.PI*2 + Math.random()*.3, sp = 2 + Math.random()*3;
-      add(e.clientX, e.clientY, Math.cos(a)*sp, Math.sin(a)*sp, 35 + Math.random()*20, 1.5 + Math.random()*2);
-    }
-  });
-  function sparkle(x, y, r, a, col){
-    g.globalAlpha = a; g.fillStyle = col;
-    g.beginPath();
-    g.moveTo(x, y-r*2.2); g.quadraticCurveTo(x, y, x+r*2.2, y); g.quadraticCurveTo(x, y, x, y+r*2.2);
-    g.quadraticCurveTo(x, y, x-r*2.2, y); g.quadraticCurveTo(x, y, x, y-r*2.2); g.fill();
-  }
-  function loop(){
-    g.clearRect(0,0,W,H);
-    for (let i = parts.length-1; i >= 0; i--){
-      const p = parts[i];
-      p.x += p.vx; p.y += p.vy; p.vx *= .94; p.vy = p.vy*.94 + .04; p.life--;
-      if (p.life <= 0){ parts.splice(i,1); continue; }
-      const k = p.life/p.max;
-      sparkle(p.x, p.y, p.r*k + .3, k, i % 3 ? col : '#fff');
-    }
-    g.globalAlpha = 1;
-    if (parts.length > 220) parts.splice(0, parts.length - 220);
-    if (parts.length) requestAnimationFrame(loop); else { running = false; g.clearRect(0,0,W,H); }
-  }
-})();
-
-
-/* ---------- lol button ---------- */
-const faces=['lol','(¬‿¬)','ʕ•ᴥ•ʔ','(ᵔᴥᵔ)','¯\\_(ツ)_/¯'];
-let fi=0; const lolBtn=document.getElementById('lol');
-lolBtn.addEventListener('click',()=>{fi=(fi+1)%faces.length;lolBtn.textContent=faces[fi];});
-
-/* ---------- fake terminal ---------- */
-const shell=document.getElementById('shell'), out=document.getElementById('out'), input=document.getElementById('cmd');
-const hist=[]; let hi=0, booted=false;
-function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function print(html){ out.insertAdjacentHTML('beforeend', html + '\n'); out.scrollTop = out.scrollHeight; }
-function openShell(){
-  shell.hidden=false; document.body.classList.add('shell-open'); input.focus();
-  if (!booted){ booted=true;
-    print('<span class="a">aidaid.lol</span> <span class="d">shell v0.1 — type</span> <span class="a">help</span> <span class="d">to see commands</span>');
-  }
-}
-function closeShell(){ if (snakeOn) return; shell.hidden=true; document.body.classList.remove('shell-open'); }
-document.getElementById('open-shell').onclick=openShell;
-document.getElementById('close-shell').onclick=closeShell;
-shell.addEventListener('click',e=>{ if(e.target===shell) closeShell(); });
-
-const fortunes=['skill issue','touch grass (later)','it works on my machine','one more game then bed','ctrl+z is a lifestyle','sleep is a social construct'];
-const CMDS = {
-  help(){ return [
-    '<span class="c">commands:</span>',
-    '  <span class="a">whoami</span>      who is this guy',
-    '  <span class="a">socials</span>     where to find me',
-    '  <span class="a">projects</span>    stuff i\'m making',
-    '  <span class="a">setup</span>       my pc + gear',
-    '  <span class="a">status</span>      live discord status',
-    '  <span class="a">np</span>          what i\'m listening to',
-    '  <span class="a">discord</span>     copy my discord username',
-    '  <span class="a">github</span>      open my github',
-    '  <span class="a">open</span> <span class="d">&lt;name&gt;</span> open a social (e.g. open tiktok)',
-    '  <span class="a">neofetch</span>    system info',
-    '  <span class="a">time</span>        my local time',
-    '  <span class="a">fortune</span>     words of wisdom',
-    '  <span class="a">snake</span>       play snake (arrows / wasd)',
-    '  <span class="a">ascii</span>       random ascii art',
-    '  <span class="a">theme</span> <span class="d">&lt;c&gt;</span>   change the colour',
-    '  <span class="a">bg</span>          toggle the background',
-    '  <span class="a">email</span>       my email',
-    '  <span class="a">echo</span> <span class="d">&lt;txt&gt;</span>  say something',
-    '  <span class="a">clear</span>       clear screen',
-    '  <span class="a">exit</span>        close terminal',
-    '<span class="d">try a few others too ;)</span>'].join('\n'); },
-  whoami(){ return 'adi. im shit at coding, but yeah lol.\nbuilds random stuff at 4am.'; },
-  socials(){ return '  <span class="a">email     </span> ' + EMAIL + '\n' + Object.entries(LINKS).map(([k,v])=>'  <span class="a">'+k.padEnd(10)+'</span> <a href="'+v+'" target="_blank" rel="noopener">'+esc(v.replace('https://',''))+'</a>').join('\n'); },
-  projects(){ return '  <a href="https://github.com/adiyatik/driftwall" target="_blank" rel="noopener">driftwall</a>   mac wallpapers <span class="d">(github)</span>\n  <span class="d">more on</span> <a href="' + LINKS.github + '" target="_blank" rel="noopener">github.com/' + GITHUB_USER + '</a>'; },
-  github(){
-    window.open(LINKS.github,'_blank','noopener');
-    return 'opening github…' + (lastPush ? '\n<span class="d">last push:</span> <span class="a">' + esc(lastPush.name) + '</span> <span class="d">' + ago(Date.now() - lastPush.at) + '</span>' : '');
-  },
-  setup(){ return [
-    '<span class="c">pc</span>         i5-13400f · rtx 4060 · 24 gb',
-    '<span class="c">mouse</span>      attack shark r5 ultra <span class="d">(800 dpi, 57% sens)</span>',
-    '<span class="c">keyboard</span>   razer huntsman mini',
-    '<span class="c">monitor 1</span>  acer nitro xv240y w3 <span class="d">(23.8" 1080p 240hz)</span>',
-    '<span class="c">monitor 2</span>  aoc 22b30hm2 <span class="d">(21.5" 1080p 100hz)</span>',
-    '<span class="c">software</span>   atlas os · lunar client',
-    '<span class="d">full page:</span> <a href="/uses/">aidaid.lol/uses</a>'].join('\n'); },
-  bg(){ return toggleBg() ? 'background: <span class="a">on</span>' : 'background: off'; },
-  status(){
-    if (!presence) return '<span class="d">couldn\'t reach discord rn</span>';
-    const s=presence.discord_status; const g=(presence.activities||[]).find(a=>a.type===0);
-    return 'discord: <span class="a">'+esc(s)+'</span>' + (g ? '\nplaying: '+esc(g.name) : '');
-  },
-  np(){
-    const sp = presence?.listening_to_spotify && presence.spotify;
-    if (!sp) return '<span class="d">not listening to anything rn</span>';
-    return '♪ <span class="a">'+esc(sp.song)+'</span> — '+esc((sp.artist||'').replace(/;/g, ','))+'\n  '+esc(sp.album||'');
-  },
-  async discord(){
-    const name = presence?.discord_user?.username;
-    if (!name) { window.open(LINKS.discord,'_blank','noopener'); return 'opening discord profile…'; }
-    return (await copy(name)) ? 'copied <span class="a">'+esc(name)+'</span> to clipboard' : 'my discord: <span class="a">'+esc(name)+'</span>';
-  },
-  open(args){
-    const k=(args[0]||'').toLowerCase();
-    if (!LINKS[k]) return 'usage: open <span class="d">' + Object.keys(LINKS).join('|') + '</span>';
-    window.open(LINKS[k],'_blank','noopener'); return 'opening '+k+'…';
-  },
-  neofetch(){
-    const st = presence?.discord_status || 'unknown';
-    return [
-      '<span class="a">   __ _  __| (_) </span>  <span class="a">adi</span>@<span class="a">aidaid.lol</span>',
-      '<span class="a">  / _` |/ _` | | </span>  ----------------',
-      '<span class="a"> | (_| | (_| | | </span>  <span class="c">os:</span>      aidaid.lol',
-      '<span class="a">  \\__,_|\\__,_|_| </span>  <span class="c">host:</span>    github pages',
-      '                   <span class="c">loc:</span>     ny, usa',
-      '                   <span class="c">time:</span>    '+nyTime()+' et',
-      '                   <span class="c">discord:</span> '+esc(st),
-      '                   <span class="c">github:</span>  '+GITHUB_USER,
-      '                   <span class="c">skill:</span>   issue',
-    ].join('\n');
-  },
-  time(){ return nyTime({second:'2-digit'})+' in new york'; },
-  date(){ return new Date().toString(); },
-  fortune(){ return fortunes[Math.floor(Math.random()*fortunes.length)]; },
-  echo(args){ return esc(args.join(' ')); },
-  ls(){ return '<span class="a">projects/</span>  <span class="a">socials/</span>  bio.txt  setup.txt  secrets.txt'; },
-  cat(args){
-    if (args[0]==='bio.txt') return CMDS.whoami();
-    if (args[0]==='setup.txt') return CMDS.setup();
-    if (args[0]==='secrets.txt') return '<span class="e">cat: secrets.txt: nice try</span>';
-    return 'cat: '+esc(args[0]||'')+': no such file';
-  },
-  cd(){ return '<span class="d">you can\'t leave. this is the whole website.</span>'; },
-  pwd(){ return '/home/adi'; },
-  sudo(args){
-    if (args.join(' ').includes('rm -rf')) { setTimeout(()=>{ document.body.style.transition='filter .4s'; document.body.style.filter='invert(1)'; setTimeout(()=>document.body.style.filter='',600); },150); return '<span class="e">deleting everything…</span>\njk. nice try.'; }
-    return '<span class="e">guest is not in the sudoers file. this incident will be reported.</span>';
-  },
-  rm(){ return '<span class="e">rm: permission denied</span>'; },
-  lol(){ return 'lol'; },
-  stars(){ party=!party; sky.innerHTML=''; spawnStars(party?70:18); return party ? '<span class="a">meteor shower: on</span>' : 'meteor shower: off'; },
-  email(){ copy(EMAIL); return 'email me: <a href="mailto:' + EMAIL + '">' + EMAIL + '</a> <span class="d">(copied)</span>'; },
-  ascii(){
-    const arts = [
-' /\\_/\\\n( o.o )\n > ^ <   meow',
-'  ___________\n |  _______  |\n | |  >_   | |\n | |_______| |\n |___________|\n    _|___|_',
-'    *    .  *       .\n  .    *     .   *\n     \\  |  /\n   -- aidaid --\n     /  |  \\\n  *   .    *   .',
-'  (\\_/)\n  (•ㅅ•)\n  / 　 づ   bunny',
-' ┌─┐┌─┐┌┬┐\n ├─┤├┤  ││\n ┴ ┴└─┘─┴┘  gg',
-'   ___\n  |[_]|\n  |+ ;|   gameboy\n  `---\'',
-'  ⠀(•_•)\n  ( •_•)>⌐■-■\n  (⌐■_■)   deal with it',
-    ];
-    return '<span class="a">' + esc(arts[Math.floor(Math.random()*arts.length)]) + '</span>';
-  },
-  theme(args){
-    const name = (args[0]||'').toLowerCase();
-    if (!THEMES[name]) return 'usage: theme <span class="a">' + Object.keys(THEMES).join('|') + '</span>';
-    setTheme(name); return 'theme set to <span class="a">' + name + '</span>';
-  },
-  hello(){ return 'yo'; }, hi(){ return 'yo'; }, yo(){ return 'yo'; },
-  clear(){ out.innerHTML=''; return null; },
-  exit(){ closeShell(); return null; },
-};
-/* ---------- snake (inside the terminal) ---------- */
-let snakeOn = false;
-CMDS.snake = function(){
-  const win = document.querySelector('.win'), form = document.getElementById('pform');
-  out.hidden = true; form.hidden = true; input.blur(); snakeOn = true;
-  const cv = document.createElement('canvas'); cv.id = 'snake'; cv.tabIndex = 0;
-  win.appendChild(cv);
-  const box = cv.getBoundingClientRect();
-  const C = 18, cols = Math.max(12, Math.floor(box.width / C)), rows = Math.max(10, Math.floor(box.height / C));
-  cv.width = cols * C; cv.height = rows * C;
-  const x = cv.getContext('2d');
-  const _c = getComputedStyle(document.body).getPropertyValue('--star').trim() || '#e7b8ff', _f = getComputedStyle(document.body).fontFamily;
-  const col = () => _c;
-  const grid = document.createElement('canvas'); grid.width = cv.width; grid.height = cv.height;
-  { const gx = grid.getContext('2d'); gx.fillStyle = '#111'; for (let i=0;i<cols;i++) for (let j=0;j<rows;j++) gx.fillRect(i*C+C/2-1, j*C+C/2-1, 2, 2); }
-  let best = 0; try{ best = +localStorage.getItem('aidaid-snake') || 0; }catch(e){}
-  let s, dir, next, food, score, dead, timer;
-  function place(){ do{ food = [Math.floor(Math.random()*cols), Math.floor(Math.random()*rows)]; } while (s.some(p=>p[0]===food[0]&&p[1]===food[1])); }
-  function reset(){
-    const cx = Math.floor(cols/2), cy = Math.floor(rows/2);
-    s = [[cx,cy],[cx-1,cy],[cx-2,cy]]; dir = [1,0]; next = [1,0]; score = 0; dead = false; place();
-    clearInterval(timer); timer = setInterval(step, 95);
-  }
-  function step(){
-    dir = next;
-    const h = [s[0][0]+dir[0], s[0][1]+dir[1]];
-    if (h[0]<0||h[1]<0||h[0]>=cols||h[1]>=rows||s.some(p=>p[0]===h[0]&&p[1]===h[1])){
-      dead = true; clearInterval(timer);
-      if (score > best){ best = score; try{ localStorage.setItem('aidaid-snake', best); }catch(e){} }
-      draw(); return;
-    }
-    s.unshift(h);
-    if (h[0]===food[0] && h[1]===food[1]){ score++; place(); } else s.pop();
-    draw();
-  }
-  function draw(){
-    x.fillStyle = '#070707'; x.fillRect(0,0,cv.width,cv.height);
-    x.drawImage(grid, 0, 0);
-    const c = col();
-    x.shadowColor = '#fff'; x.shadowBlur = 10; x.fillStyle = '#fff';
-    x.beginPath(); x.arc(food[0]*C+C/2, food[1]*C+C/2, C/3, 0, 7); x.fill();
-    x.shadowColor = c; x.shadowBlur = 12;
-    s.forEach((p,i)=>{ x.globalAlpha = 1 - i/(s.length*1.6); x.fillStyle = c; x.fillRect(p[0]*C+2, p[1]*C+2, C-4, C-4); });
-    x.globalAlpha = 1; x.shadowBlur = 0;
-    x.font = '13px ' + _f; x.fillStyle = '#8c8c8c';
-    x.fillText('score ' + score + '   best ' + best + '   [q] quit', 10, 18);
-    if (dead){
-      x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0,0,cv.width,cv.height);
-      x.textAlign = 'center'; x.fillStyle = c; x.font = 'bold 28px ' + _f;
-      x.fillText('skill issue', cv.width/2, cv.height/2 - 8);
-      x.fillStyle = '#8c8c8c'; x.font = '14px ' + _f;
-      x.fillText('score ' + score + '  ·  space to retry  ·  q to quit', cv.width/2, cv.height/2 + 22);
-      x.textAlign = 'left';
-    }
-  }
-  const D = {ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
-  function key(e){
-    const k = e.key.length===1 ? e.key.toLowerCase() : e.key;
-    if (k==='q' || k==='Escape'){ e.preventDefault(); quit(); return; }
-    if (dead && k===' '){ e.preventDefault(); reset(); return; }
-    const d = D[k]; if (!d) return; e.preventDefault();
-    if (d[0] !== -dir[0] || d[1] !== -dir[1]) next = d;
-  }
-  // swipe on phones
-  let tx, ty;
-  cv.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; ty=e.touches[0].clientY; if(dead) reset(); }, {passive:true});
-  cv.addEventListener('touchend', e=>{
-    const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
-    if (Math.max(Math.abs(dx),Math.abs(dy))<20) return;
-    const d = Math.abs(dx)>Math.abs(dy) ? [Math.sign(dx),0] : [0,Math.sign(dy)];
-    if (d[0] !== -dir[0] || d[1] !== -dir[1]) next = d;
-  });
-  function quit(){
-    clearInterval(timer); document.removeEventListener('keydown', key, true);
-    cv.remove(); out.hidden = false; form.hidden = false; snakeOn = false;
-    print('snake: score <span class="a">' + score + '</span> · best <span class="a">' + best + '</span>');
-    input.focus();
-  }
-  document.addEventListener('keydown', key, true);
-  reset(); draw(); cv.focus();
-  return null;
-};
-CMDS.play = CMDS.snake;
-CMDS.uses = CMDS.setup;
-
-/* ---------- konami code ---------- */
-const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
-let kpos = 0;
-document.addEventListener('keydown', e=>{
-  if (snakeOn) return;
-  const k = e.key.length===1 ? e.key.toLowerCase() : e.key;
-  kpos = (k === KONAMI[kpos]) ? kpos + 1 : (k === KONAMI[0] ? 1 : 0);
-  if (kpos === KONAMI.length){
-    kpos = 0;
-    const on = document.body.classList.toggle('pink');
-    party = on; sky.innerHTML = ''; spawnStars(on ? 60 : 18); window.refreshStarCol && refreshStarCol();
-    toast(on ? '★ konami unlocked ★' : 'back to normal');
-  }
-});
-
-document.getElementById('pform').addEventListener('submit', async e=>{
-  e.preventDefault();
-  const raw=input.value.trim(); input.value='';
-  print('<span class="a">guest@aidaid:~$</span> '+esc(raw));
-  if (!raw) return;
-  hist.push(raw); hi=hist.length;
-  const [name,...args]=raw.split(/\s+/);
-  const fn=CMDS[name.toLowerCase()];
-  if (!fn){ print('<span class="e">command not found: '+esc(name)+'</span> <span class="d">(try help)</span>'); return; }
-  const res = await fn(args);
-  if (res!=null) print(res);
-});
-input.addEventListener('keydown',e=>{
-  if (e.key==='ArrowUp'){ if(hi>0){hi--; input.value=hist[hi];} e.preventDefault(); }
-  else if (e.key==='ArrowDown'){ if(hi<hist.length-1){hi++; input.value=hist[hi];} else {hi=hist.length; input.value='';} e.preventDefault(); }
-  else if (e.key==='Tab'){ e.preventDefault(); const v=input.value.toLowerCase(); const m=Object.keys(CMDS).filter(k=>k.startsWith(v)); if(m.length===1) input.value=m[0]+' '; else if(m.length>1) print('<span class="d">'+m.join('  ')+'</span>'); }
-});
-document.addEventListener('keydown',e=>{
-  if (snakeOn) return;
-  if (e.key==='Escape' && !shell.hidden) closeShell();
-  else if ((e.key==='/' || e.key==='`') && shell.hidden && !e.target.closest('input,textarea')){ e.preventDefault(); openShell(); }
-});
 </script>
 </body>
 </html>
