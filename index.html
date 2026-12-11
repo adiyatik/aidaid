@@ -66,6 +66,10 @@
     opacity:0;transform:translateY(10px) scale(.98);transition:opacity 1s ease .15s,transform 1s ease .15s}
   body.in .card{opacity:1;transform:none}
   .glow{text-shadow:0 0 10px var(--glow),0 0 24px rgba(255,255,255,.18)}
+  .who{display:flex;align-items:center;gap:12px}
+  .pfp{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.35);
+    box-shadow:0 0 10px rgba(255,255,255,.35),0 0 24px rgba(255,255,255,.12)}
+  @media (max-width:520px){.pfp{width:38px;height:38px}}
   h1{font-size:38px;font-weight:600;letter-spacing:.01em;line-height:1.1}
   .bio{margin-top:10px;font-size:17px;font-weight:500;opacity:.92}
   .loc{margin-top:22px;display:flex;align-items:center;gap:5px;font-size:14px;opacity:.9}
@@ -166,7 +170,7 @@
 
 <main>
   <div class="card">
-    <h1 class="glow">adi</h1>
+    <div class="who"><img class="pfp" src="/pfp.jpg" alt="adi" width="44" height="44"><h1 class="glow">adi</h1></div>
     <p class="bio glow"><span id="type"></span><span class="caret">|</span></p>
     <p class="loc glow">
       <svg viewBox="0 0 12 16" aria-hidden="true"><path fill="#fff" d="M6 0a6 6 0 0 0-6 6c0 4.5 6 10 6 10s6-5.5 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 6 3.8a2.2 2.2 0 0 1 0 4.4z"/></svg>
