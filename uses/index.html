@@ -56,6 +56,15 @@
   .p{margin-left:auto;font-size:13px;opacity:.55;text-align:right}
   @media (max-width:520px){.row{padding:13px 14px;gap:10px;flex-wrap:wrap}.k{width:68px}.v{font-size:15px}.p{width:100%;margin-left:78px;text-align:left}}
 
+  .dl{display:flex;align-items:center;gap:14px;padding:16px 18px;transition:background .2s,transform .2s,border-color .2s}
+  .dl:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);transform:translateY(-2px)}
+  .dl .ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.08)}
+  .dl .ic svg{width:20px;height:20px;filter:drop-shadow(0 0 5px var(--glow))}
+  .dl .txt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .dl .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dl .p{flex:none;margin-left:auto}
+  @media (max-width:520px){.dl{padding:14px}.dl .v{font-size:15px}.dl .p{display:none}}
+  .dl .p2{font-size:13px;opacity:.55}
   .pages{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:3;display:flex;align-items:center;
     gap:14px;font-size:15px;font-weight:500;white-space:nowrap;padding:6px 14px;border-radius:99px;
     background:rgba(10,10,12,.6);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -113,17 +122,12 @@
   </section>
 
   <section>
-    <h2 class="glow">oneclient</h2>
-    <div class="list">
-      <div class="row"><span class="k">sprint</span><span class="v glow">toggle sprint</span><span class="p">on</span></div>
-      <div class="row"><span class="k">zoom</span><span class="v glow">c</span><span class="p">hold · smooth · scroll to zoom</span></div>
-      <div class="row"><span class="k">freelook</span><span class="v glow">.</span><span class="p">period key</span></div>
-      <div class="row"><span class="k">perspective</span><span class="v glow">left ctrl</span></div>
-      <div class="row"><span class="k">fov</span><span class="v glow">dynamic</span><span class="p">sprint 80 · speed 85</span></div>
-      <div class="row"><span class="k">blur</span><span class="v glow">polyblur</span><span class="p">strength 4</span></div>
-      <div class="row"><span class="k">fullbright</span><span class="v glow">on</span></div>
-      <div class="row"><span class="k">animations</span><span class="v glow">overflow animations</span><span class="p">on</span></div>
-    </div>
+    <h2 class="glow">oneclient config</h2>
+    <a class="list dl" href="/dl/yatto-oneclient-cfg.zip" download>
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="txt"><span class="v glow">yatto-oneclient-cfg.zip</span><span class="p2">my full oneclient settings · huds, zoom, fov, blur &amp; more</span></span>
+      <span class="p">85 kb</span>
+    </a>
   </section>
 </main>
 
