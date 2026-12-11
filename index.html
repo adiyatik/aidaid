@@ -107,6 +107,10 @@
   .ctl button:hover{opacity:1;transform:scale(1.12)}
   .ctl svg{width:14px;height:14px;fill:#fff;filter:drop-shadow(0 0 4px var(--glow))}
   .ctl #pp svg{width:20px;height:20px}
+  .lyrics{margin-top:22px;width:min(560px,100%);min-height:2.6em;display:flex;align-items:center;justify-content:center}
+  .lyrics p{font-size:18px;font-weight:500;line-height:1.3;transition:opacity .35s ease,transform .35s ease,filter .35s ease}
+  .lyrics p.out{opacity:0;transform:translateY(6px);filter:blur(3px)}
+  @media (max-width:520px){.lyrics p{font-size:16px}}
   .track{margin-top:10px;font-size:12px;opacity:.55;min-height:1em}
   @media (max-width:520px){h1{font-size:32px}.bio{font-size:15px}.player{margin-top:48px;font-size:13px;gap:8px}.player .t{width:32px}}
 
@@ -168,6 +172,7 @@
       </div>
     </div>
     <div class="track glow" id="track"></div>
+    <div class="lyrics" id="lyrics" hidden><p class="glow" id="ly"></p></div>
   </div>
 </main>
 
@@ -178,7 +183,9 @@
    songs: put mp3s in /music/ and list them here.
    leave it empty and the player just controls the background video's own sound. */
 const TRACKS = [
-  { title: 'prague — esdeekid', src: '/music/prague.mp3' },
+  { title: 'prague — esdeekid', src: '/music/prague.mp3', artist: 'EsDeeKid', song: 'Prague' },
+  // lyrics are looked up live on lrclib.net by artist + song.
+  // to use your own synced file instead, add  lrc: '/music/song.lrc'
 ];
 
 const $ = id => document.getElementById(id);
@@ -239,6 +246,64 @@ startMusic();
   if (e.target.closest && e.target.closest('.ctl,.seek')) { started = true; return; }  // player buttons handle themselves
   startMusic();
 }, { passive: true }));
+
+/* ---------- synced lyrics (lrclib.net, loaded live) ---------- */
+let LY = [], lyIdx = -1, lyFor = -1;
+const LY_OFFSET = 0;   // seconds; raise if lyrics show too early, lower if too late
+function parseLrc(t){
+  const out = [];
+  for (const line of (t || '').split('\n')){
+    const tags = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    const text = line.replace(/\[[^\]]*\]/g, '').trim();
+    for (const m of tags) out.push({ t: +m[1]*60 + +m[2], text });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+async function loadLyrics(i){
+  const tr = TRACKS[i]; LY = []; lyIdx = -1; lyFor = i;
+  $('lyrics').hidden = true; $('ly').textContent = '';
+  if (!tr) return;
+  let lrc = '';
+  try{
+    if (tr.lrc) lrc = await (await fetch(tr.lrc)).text();
+    else if (tr.artist && tr.song){
+      const key = 'aidaid-lrc-' + tr.artist + '-' + tr.song;
+      try{ lrc = sessionStorage.getItem(key) || ''; }catch(e){}
+      if (!lrc){
+        const q = 'artist_name=' + encodeURIComponent(tr.artist) + '&track_name=' + encodeURIComponent(tr.song);
+        let r = await fetch('https://lrclib.net/api/get?' + q);
+        let j = r.ok ? await r.json() : null;
+        if (!j || !j.syncedLyrics){
+          const l = await (await fetch('https://lrclib.net/api/search?' + q)).json();
+          j = (l || []).find(x => x.syncedLyrics);
+        }
+        lrc = (j && j.syncedLyrics) || '';
+        try{ if (lrc) sessionStorage.setItem(key, lrc); }catch(e){}
+      }
+    }
+  }catch(e){}
+  if (lyFor !== i) return;               // track changed while loading
+  LY = parseLrc(lrc);
+  if (LY.length) $('lyrics').hidden = false;
+}
+let lyTimer;
+function syncLyrics(){
+  if (!audio || !LY.length) return;
+  const now = audio.currentTime + LY_OFFSET;
+  let i = -1;
+  for (let k = 0; k < LY.length && LY[k].t <= now; k++) i = k;
+  if (i === lyIdx) return;
+  lyIdx = i;
+  const el = $('ly'), text = i >= 0 ? LY[i].text : '';
+  el.classList.add('out'); clearTimeout(lyTimer);
+  lyTimer = setTimeout(() => { el.textContent = text || '♪'; el.classList.remove('out'); }, 180);
+}
+if (audio){
+  audio.addEventListener('timeupdate', syncLyrics);
+  setInterval(syncLyrics, 100);
+  audio.addEventListener('loadstart', () => { if (lyFor !== ti) loadLyrics(ti); });
+  loadLyrics(ti);
+}
 
 /* ---------- live ny time ---------- */
 function tick(){
