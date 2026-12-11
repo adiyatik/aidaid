@@ -141,6 +141,15 @@
   .toast.on{opacity:1;translate:-50% 0}
 
   @media (prefers-reduced-motion:reduce){#haze,.caret{animation:none}.card{transition:none}}
+  /* ---------- custom cursor ---------- */
+  #c-dot,#c-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:100;border-radius:50%;opacity:0;will-change:transform}
+  #c-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#fff;box-shadow:0 0 8px #fff,0 0 18px rgba(255,255,255,.6)}
+  #c-ring{width:30px;height:30px;margin:-15px 0 0 -15px;border:1px solid rgba(255,255,255,.55);
+    box-shadow:0 0 12px rgba(255,255,255,.25);transition:width .2s,height .2s,margin .2s,border-color .2s,background .2s}
+  #c-ring.hov{width:46px;height:46px;margin:-23px 0 0 -23px;border-color:#fff;background:rgba(255,255,255,.08)}
+  #c-ring.down{width:22px;height:22px;margin:-11px 0 0 -11px}
+  @media (pointer:fine){html.cc,html.cc *{cursor:none!important}html.cc #c-dot,html.cc #c-ring{opacity:1}}
+  html.cc.out #c-dot,html.cc.out #c-ring{opacity:0}
 </style>
 </head>
 <body>
@@ -428,6 +437,31 @@ $('mc').onerror = function(){ this.onerror = null; this.src = 'https://minotar.n
     const j = await (await fetch('https://abacus.jasoncameron.dev/' + (counted ? 'get' : 'hit') + '/aidaid.lol/visits')).json();
     if (typeof j.value === 'number'){ $('views').textContent = j.value.toLocaleString(); try{ sessionStorage.setItem('aidaid-counted','1'); }catch(e){} }
   }catch(e){}
+})();
+
+/* ---------- custom cursor (mouse only, phones keep the normal touch) ---------- */
+(() => {
+  if (!matchMedia('(pointer:fine)').matches) return;
+  const dot = document.createElement('div'), ring = document.createElement('div');
+  dot.id = 'c-dot'; ring.id = 'c-ring'; document.body.append(dot, ring);
+  const root = document.documentElement; root.classList.add('cc');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let x = innerWidth/2, y = innerHeight/2, rx = x, ry = y, moved = false;
+  addEventListener('mousemove', e => {
+    x = e.clientX; y = e.clientY; moved = true;
+    dot.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    ring.classList.toggle('hov', !!(e.target.closest && e.target.closest('a,button,input,[role=slider]')));
+  });
+  addEventListener('mousedown', () => ring.classList.add('down'));
+  addEventListener('mouseup', () => ring.classList.remove('down'));
+  document.addEventListener('mouseleave', () => root.classList.add('out'));
+  document.addEventListener('mouseenter', () => root.classList.remove('out'));
+  (function loop(){
+    const k = still ? 1 : .18;
+    rx += (x - rx) * k; ry += (y - ry) * k;
+    if (moved) ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
+    requestAnimationFrame(loop);
+  })();
 })();
 </script>
 </body>
