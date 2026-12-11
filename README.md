@@ -1,1 +1,1 @@
-my personal site — aidaid.lol
+my personal site — yatto.lol
