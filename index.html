@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>adi — aidaid.lol</title>
-<meta name="description" content="yk where to find me">
+<meta name="description" content="im shit at coding, but yeah lol">
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aidaid.lol/">
 <meta property="og:site_name" content="aidaid.lol">
 <meta property="og:title" content="adi">
-<meta property="og:description" content="yk where to find me">
+<meta property="og:description" content="im shit at coding, but yeah lol">
 <meta property="og:image" content="https://aidaid.lol/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="adi">
-<meta name="twitter:description" content="yk where to find me">
+<meta name="twitter:description" content="im shit at coding, but yeah lol">
 <meta name="twitter:image" content="https://aidaid.lol/og.png">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M15 22l11 10-11 10' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M31 44h18' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -101,18 +101,15 @@
   .track{margin-top:10px;font-size:12px;opacity:.55;min-height:1em}
   @media (max-width:520px){h1{font-size:32px}.bio{font-size:15px}.player{margin-top:48px;font-size:13px;gap:8px}.player .t{width:32px}}
 
-  /* ---------- click to enter ---------- */
-  #enter{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(0,0,0,.72);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;transition:opacity .7s ease}
-  #enter span{font-size:16px;letter-spacing:.08em;opacity:.85;animation:pulse 2.4s ease-in-out infinite}
-  @keyframes pulse{50%{opacity:.4}}
-  body.in #enter{opacity:0;pointer-events:none}
+  .bio{min-height:1.5em}
+  .caret{margin-left:1px;font-weight:400;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
 
   .toast{position:fixed;left:50%;bottom:26px;translate:-50% 16px;opacity:0;z-index:11;font-size:13px;
     padding:8px 13px;border-radius:8px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);transition:.25s}
   .toast.on{opacity:1;translate:-50% 0}
 
-  @media (prefers-reduced-motion:reduce){#haze,#enter span{animation:none}.card{transition:none}}
+  @media (prefers-reduced-motion:reduce){#haze,.caret{animation:none}.card{transition:none}}
 </style>
 </head>
 <body>
@@ -126,12 +123,11 @@
 <div id="lens"></div>
 <div id="grain"></div>
 
-<div id="enter" role="button" tabindex="0" aria-label="enter site"><span class="glow">click to enter</span></div>
 
 <main>
   <div class="card">
     <h1 class="glow">adi</h1>
-    <p class="bio glow">yk where to find me</p>
+    <p class="bio glow"><span id="type"></span><span class="caret">|</span></p>
     <p class="loc glow">
       <svg viewBox="0 0 12 16" aria-hidden="true"><path fill="#fff" d="M6 0a6 6 0 0 0-6 6c0 4.5 6 10 6 10s6-5.5 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 6 3.8a2.2 2.2 0 0 1 0 4.4z"/></svg>
       NY
@@ -219,16 +215,33 @@ $('seek').onclick = e => {
   if (m.duration) m.currentTime = (e.clientX - r.left) / r.width * m.duration;
 };
 
-/* ---------- click to enter (browsers only allow sound after a click) ---------- */
-function enter(){
-  if (document.body.classList.contains('in')) return;
-  document.body.classList.add('in');
-  if (audio) audio.play().catch(()=>{});
-  else { bg.muted = false; bg.play().catch(()=>{}); }
-  ui();
+/* ---------- music: try to start right away; if the browser blocks sound,
+   start on the first click / tap / key anywhere on the page ---------- */
+requestAnimationFrame(() => document.body.classList.add('in'));
+let started = false;
+function startMusic(){
+  if (started) return;
+  const p = audio ? audio.play() : (bg.muted = false, bg.play());
+  Promise.resolve(p).then(() => { started = true; ui(); }).catch(() => { if (!audio) bg.muted = true; });
 }
-$('enter').addEventListener('click', enter);
-$('enter').addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && enter());
+startMusic();
+['pointerdown','keydown','touchstart'].forEach(ev => addEventListener(ev, e => {
+  if (e.target.closest && e.target.closest('.ctl,.seek')) { started = true; return; }  // player buttons handle themselves
+  startMusic();
+}, { passive: true }));
+
+/* ---------- typing bio (edit the lines) ---------- */
+const LINES = ['im shit at coding, but yeah lol', 'builds random stuff at 4am', 'one more game then bed'];
+(async () => {
+  const el = $('type'), wait = ms => new Promise(r => setTimeout(r, ms));
+  await wait(600);
+  for (let i = 0; ; i = (i + 1) % LINES.length){
+    for (const ch of LINES[i]){ el.textContent += ch; await wait(55 + Math.random()*50); }
+    await wait(2600);
+    while (el.textContent){ el.textContent = el.textContent.slice(0, -1); await wait(28); }
+    await wait(350);
+  }
+})();
 
 /* ---------- copy email / discord ---------- */
 const toastEl = $('toast'); let tt;
