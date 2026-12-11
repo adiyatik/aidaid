@@ -235,7 +235,16 @@ function load(i, play){
   $('track').textContent = TRACKS[ti].title || '';
   if (play) audio.play().catch(()=>{});
 }
-if (audio){ audio.addEventListener('ended', () => load(ti + 1, true)); load(0, false); }
+if (audio){
+  audio.addEventListener('ended', () => load(ti + 1, true));
+  load(0, false);
+  // pick the song back up where it was after visiting another page
+  try{
+    const r = JSON.parse(sessionStorage.getItem('yatto-pos') || 'null');
+    if (r && r.i < TRACKS.length){ load(r.i, false); audio.addEventListener('loadedmetadata', () => { audio.currentTime = r.t; }, { once: true }); }
+  }catch(e){}
+  addEventListener('pagehide', () => { try{ sessionStorage.setItem('yatto-pos', JSON.stringify({ i: ti, t: audio.currentTime })); }catch(e){} });
+}
 
 const fmt = s => !isFinite(s) ? '0:00' : Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
 function ui(){
